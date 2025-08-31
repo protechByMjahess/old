@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, StatusBar } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { HomeStackTabParamList } from '../../navigation/types';
 import { useTheme } from '../../store/hooks/useTheme';
 import { useTranslation } from '../../store/hooks/useTranslation';
+import { Ionicons } from '@expo/vector-icons';
 
-type AdDetailsScreenNavigationProp = StackNavigationProp<HomeStackTabParamList, 'HomeScreen'>;
+type AdDetailsScreenNavigationProp = StackNavigationProp<HomeStackTabParamList, 'AdDetailsScreen'>;
 type AdDetailsScreenRouteProp = RouteProp<HomeStackTabParamList, 'AdDetailsScreen'>;
 
 const AdDetailsScreen = () => {
@@ -15,7 +16,7 @@ const AdDetailsScreen = () => {
   const { colors, isDarkMode } = useTheme();
   const { t, currentLanguage, isRTL } = useTranslation();
 
-  const handleGoBack = () => {
+  const handleClose = () => {
     try {
       navigation.goBack();
     } catch (error) {
@@ -25,24 +26,45 @@ const AdDetailsScreen = () => {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar 
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
+      
+      {/* Modal Header */}
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+        <View style={styles.headerContent}>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {t('screens.adDetails.title')}
+          </Text>
+          <TouchableOpacity
+            style={[styles.closeButton, { backgroundColor: colors.surface }]}
+            onPress={handleClose}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="close" size={24} color={colors.text} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Ad Details Content */}
       <View style={[styles.content, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
-        <Text style={[styles.helloText, { color: colors.text }]}>
+        <View style={[styles.adIconContainer, { backgroundColor: colors.primary }]}>
+          <Ionicons name="document-text" size={48} color={colors.background} />
+        </View>
+        
+        <Text style={[styles.title, { color: colors.text }]}>
           {t('screens.adDetails.title')}
         </Text>
         
-        <Text style={[styles.adIdText, { color: colors.textSecondary }]}>
-          {t('screens.adDetails.adIdLabel')}: {route.params.adId}
-        </Text>
-        
-        <TouchableOpacity
-          style={[styles.navigationButton, { backgroundColor: colors.primary }]}
-          onPress={handleGoBack}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.buttonText, { color: colors.background }]}>
-            {t('screens.adDetails.backButton')}
+        <View style={[styles.adIdContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.adIdLabel, { color: colors.textSecondary }]}>
+            {t('screens.adDetails.adIdLabel')}:
           </Text>
-        </TouchableOpacity>
+          <Text style={[styles.adIdValue, { color: colors.text }]}>
+            {route.params.adId}
+          </Text>
+        </View>
 
         {/* Language and Theme Info */}
         <View style={[styles.infoContainer, { backgroundColor: colors.surface }]}>
@@ -65,36 +87,72 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  header: {
+    borderBottomWidth: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+  },
+  closeButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   content: {
     flex: 1,
     justifyContent: 'center',
     padding: 20,
   },
-  helloText: {
+  adIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  title: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 24,
     textAlign: 'center',
     alignSelf: 'center',
   },
-  adIdText: {
-    fontSize: 16,
+  adIdContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderRadius: 12,
+    borderWidth: 1,
     marginBottom: 40,
-    textAlign: 'center',
-    alignSelf: 'center',
-  },
-  navigationButton: {
-    paddingHorizontal: 30,
-    paddingVertical: 15,
-    borderRadius: 25,
     minWidth: 200,
-    alignItems: 'center',
     alignSelf: 'center',
-    marginBottom: 30,
+    alignItems: 'center',
   },
-  buttonText: {
-    fontSize: 16,
+  adIdLabel: {
+    fontSize: 14,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  adIdValue: {
+    fontSize: 18,
     fontWeight: '600',
+    textAlign: 'center',
   },
   infoContainer: {
     padding: 15,
