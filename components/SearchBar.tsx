@@ -39,16 +39,44 @@ const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.surface }]}>
-      <View style={[styles.searchContainer, { backgroundColor: colors.background, borderColor: colors.border }]}>
+    <View style={[
+      styles.container, 
+      { 
+        flexDirection: isRTL ? 'row-reverse' : 'row',
+        alignItems: 'center',
+        gap: 12
+      }
+    ]}>
+      <View style={[
+        styles.searchContainer, 
+        { 
+          backgroundColor: colors.background, 
+          borderColor: colors.border,
+          flexDirection: isRTL ? 'row-reverse' : 'row'
+        }
+      ]}>
         <Ionicons 
           name="search" 
           size={20} 
           color={colors.textSecondary} 
-          style={[styles.searchIcon, { marginLeft: isRTL ? 0 : 12, marginRight: isRTL ? 12 : 0 }]} 
+          style={[
+            styles.searchIcon, 
+            { 
+              marginLeft: isRTL ? 0 : 12, 
+              marginRight: isRTL ? 12 : 0 
+            }
+          ]} 
         />
         <TextInput
-          style={[styles.input, { color: colors.text, textAlign: isRTL ? 'right' : 'left' }]}
+          style={[
+            styles.input, 
+            { 
+              color: colors.text, 
+              textAlign: isRTL ? 'right' : 'left',
+              paddingLeft: isRTL ? 8 : 8,
+              paddingRight: isRTL ? 8 : 8
+            }
+          ]}
           placeholder={placeholder || t('common.search')}
           placeholderTextColor={colors.textSecondary}
           value={searchQuery}
@@ -60,7 +88,13 @@ const SearchBar: React.FC<SearchBarProps> = ({
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity
-            style={styles.clearButton}
+            style={[
+              styles.clearButton,
+              { 
+                marginLeft: isRTL ? 8 : 0,
+                marginRight: isRTL ? 0 : 8
+              }
+            ]}
             onPress={() => handleTextChange('')}
             activeOpacity={0.7}
           >
@@ -69,11 +103,23 @@ const SearchBar: React.FC<SearchBarProps> = ({
         )}
       </View>
       <TouchableOpacity
-        style={[styles.searchButton, { backgroundColor: colors.primary }]}
+        style={[
+          styles.searchButton, 
+          { 
+            backgroundColor: colors.primary,
+            alignItems: 'center'
+          }
+        ]}
         onPress={handleSearch}
         activeOpacity={0.8}
       >
-        <Text style={[styles.searchButtonText, { color: colors.background }]}>
+        <Text style={[
+          styles.searchButtonText, 
+          { 
+            color: colors.background,
+            textAlign: 'center'
+          }
+        ]}>
           {t('common.search')}
         </Text>
       </TouchableOpacity>
@@ -83,15 +129,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
   searchContainer: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 12,
     borderWidth: 1,
@@ -104,18 +146,15 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     paddingVertical: 12,
-    paddingHorizontal: 8,
   },
   clearButton: {
     padding: 4,
-    marginRight: 8,
   },
   searchButton: {
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
     minWidth: 80,
-    alignItems: 'center',
   },
   searchButtonText: {
     fontSize: 16,

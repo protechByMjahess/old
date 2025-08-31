@@ -31,17 +31,43 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   };
 
   return (
-    <View style={[styles.container, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
-      <Text style={[styles.title, { color: colors.text }, compact && styles.compactTitle]}>
+    <View style={[
+      styles.container, 
+      { 
+        flexDirection: isRTL ? 'row-reverse' : 'row',
+        alignItems: 'center' 
+      }
+    ]}>
+      <Text style={[
+        styles.title, 
+        { 
+          color: colors.text,
+          textAlign: isRTL ? 'right' : 'left'
+        }, 
+        compact && styles.compactTitle
+      ]}>
         {title}
       </Text>
       {showSeeAll && onSeeAll && (
         <TouchableOpacity
-          style={styles.seeAllButton}
+          style={[
+            styles.seeAllButton,
+            { 
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              alignItems: 'center'
+            }
+          ]}
           onPress={handleSeeAll}
           activeOpacity={0.7}
         >
-          <Text style={[styles.seeAllText, { color: colors.primary }]}>
+          <Text style={[
+            styles.seeAllText, 
+            { 
+              color: colors.primary,
+              marginRight: isRTL ? 0 : 4,
+              marginLeft: isRTL ? 4 : 0
+            }
+          ]}>
             {t('categories.viewAll')}
           </Text>
           <Ionicons 
@@ -57,9 +83,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 16,
   },
@@ -73,15 +97,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   seeAllButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
   seeAllText: {
     fontSize: 16,
     fontWeight: '600',
-    marginRight: 4,
   },
 });
 
