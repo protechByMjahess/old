@@ -39,7 +39,8 @@
     "notifications": "Notifications",
     "messages": "Messages",
     "favorites": "Favorites",
-    "categories": "Categories"
+    "categories": "Categories",
+    "search": "Search"
   },
   "auth": {
     "signIn": "Sign In",

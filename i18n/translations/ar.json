@@ -39,7 +39,8 @@
     "notifications": "الإشعارات",
     "messages": "الرسائل",
     "favorites": "المفضلة",
-    "categories": "الفئات"
+    "categories": "الفئات",
+    "search": "البحث"
   },
   "auth": {
     "signIn": "تسجيل الدخول",
