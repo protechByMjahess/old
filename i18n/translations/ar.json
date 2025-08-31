@@ -22,7 +22,8 @@
     "language": "اللغة",
     "direction": "الاتجاه",
     "logout": "تسجيل الخروج",
-    "logoutConfirm": "هل أنت متأكد من أنك تريد تسجيل الخروج؟"
+    "logoutConfirm": "هل أنت متأكد من أنك تريد تسجيل الخروج؟",
+    "filtersApplied": "تم تطبيق الفلاتر"
   },
   "theme": {
     "light": "فاتح",

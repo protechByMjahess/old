@@ -46,6 +46,7 @@ const SearchScreen = () => {
     { key: 'date_oldest', label: t('screens.search.oldestFirst'), icon: 'time-outline' }
   ];
 
+  // Initial search when component mounts or route params change
   useEffect(() => {
     if (route.params?.searchIn === 'category' && route.params?.categoryId) {
       const categoryProducts = getProductsByCategory(route.params.categoryId);
@@ -56,8 +57,22 @@ const SearchScreen = () => {
       setHasSearched(false);
     } else if (route.params?.searchIn === 'products') {
       performSearch();
+    } else if (route.params?.initialQuery) {
+      // If there's an initial query, perform search
+      performSearch();
     }
   }, [route.params, getProductsByCategory]);
+
+  // Auto-search when filters change (with debounce)
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (hasSearched || route.params?.initialQuery || route.params?.searchIn) {
+        performSearch();
+      }
+    }, 500); // 500ms debounce
+
+    return () => clearTimeout(timeoutId);
+  }, [selectedCategory, selectedLocation, selectedCondition, sortBy, minPrice, maxPrice]);
 
   const performSearch = useCallback(async () => {
     try {
@@ -112,11 +127,38 @@ const SearchScreen = () => {
     try {
       setSelectedCategory(category.id);
       setSearchQuery('');
-      performSearch();
+      // Don't call performSearch here as it will be triggered by useEffect
     } catch (error) {
       console.error('Category selection error:', error);
     }
-  }, [performSearch]);
+  }, []);
+
+  const handleFilterChange = useCallback((filterType: string, value: any) => {
+    try {
+      switch (filterType) {
+        case 'category':
+          setSelectedCategory(value);
+          break;
+        case 'location':
+          setSelectedLocation(value);
+          break;
+        case 'condition':
+          setSelectedCondition(value);
+          break;
+        case 'sortBy':
+          setSortBy(value);
+          break;
+        case 'minPrice':
+          setMinPrice(value);
+          break;
+        case 'maxPrice':
+          setMaxPrice(value);
+          break;
+      }
+    } catch (error) {
+      console.error('Filter change error:', error);
+    }
+  }, []);
 
   const renderSearchHeader = useCallback(() => (
     <View style={[styles.searchHeader, { backgroundColor: colors.background }]}>
@@ -128,7 +170,16 @@ const SearchScreen = () => {
             placeholder={t('screens.search.searchPlaceholder')}
             placeholderTextColor={colors.textSecondary}
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={(text) => {
+              setSearchQuery(text);
+              // Trigger search after a short delay when typing
+              if (text.length > 0 || hasSearched) {
+                setTimeout(() => {
+                  if (searchQuery !== text) return; // Only search if query hasn't changed
+                  performSearch();
+                }, 300);
+              }
+            }}
             onSubmitEditing={handleSearch}
             returnKeyType="search"
             autoCapitalize="none"
@@ -203,7 +254,7 @@ const SearchScreen = () => {
             <View style={styles.filterChips}>
               <TouchableOpacity
                 style={[styles.filterChip, { backgroundColor: selectedCategory ? colors.background : colors.primary, borderColor: colors.border }]}
-                onPress={() => setSelectedCategory(undefined)}
+                onPress={() => handleFilterChange('category', undefined)}
                 activeOpacity={0.8}
               >
                 <Text style={[styles.filterChipText, { color: selectedCategory ? colors.textSecondary : colors.background }]}>
@@ -220,7 +271,7 @@ const SearchScreen = () => {
                       borderColor: colors.border 
                     }
                   ]}
-                  onPress={() => setSelectedCategory(category.id)}
+                  onPress={() => handleFilterChange('category', category.id)}
                   activeOpacity={0.8}
                 >
                   <Text style={[
@@ -241,7 +292,7 @@ const SearchScreen = () => {
             <View style={styles.filterChips}>
               <TouchableOpacity
                 style={[styles.filterChip, { backgroundColor: selectedLocation ? colors.background : colors.primary, borderColor: colors.border }]}
-                onPress={() => setSelectedLocation(undefined)}
+                onPress={() => handleFilterChange('location', undefined)}
                 activeOpacity={0.8}
               >
                 <Text style={[styles.filterChipText, { color: selectedLocation ? colors.textSecondary : colors.background }]}>
@@ -258,7 +309,7 @@ const SearchScreen = () => {
                       borderColor: colors.border 
                     }
                   ]}
-                  onPress={() => setSelectedLocation(location.id)}
+                  onPress={() => handleFilterChange('location', location.id)}
                   activeOpacity={0.8}
                 >
                   <Text style={[
@@ -279,7 +330,7 @@ const SearchScreen = () => {
             <View style={styles.filterChips}>
               <TouchableOpacity
                 style={[styles.filterChip, { backgroundColor: selectedCondition ? colors.background : colors.primary, borderColor: colors.border }]}
-                onPress={() => setSelectedCondition(undefined)}
+                onPress={() => handleFilterChange('condition', undefined)}
                 activeOpacity={0.8}
               >
                 <Text style={[styles.filterChipText, { color: selectedCondition ? colors.textSecondary : colors.background }]}>
@@ -296,7 +347,7 @@ const SearchScreen = () => {
                       borderColor: colors.border 
                     }
                   ]}
-                  onPress={() => setSelectedCondition(condition)}
+                  onPress={() => handleFilterChange('condition', condition)}
                   activeOpacity={0.8}
                 >
                   <Text style={[
@@ -324,7 +375,7 @@ const SearchScreen = () => {
                   placeholder="0"
                   placeholderTextColor={colors.textSecondary}
                   value={minPrice}
-                  onChangeText={setMinPrice}
+                  onChangeText={(text) => handleFilterChange('minPrice', text)}
                   keyboardType="numeric"
                 />
               </View>
@@ -342,7 +393,7 @@ const SearchScreen = () => {
                   placeholder="∞"
                   placeholderTextColor={colors.textSecondary}
                   value={maxPrice}
-                  onChangeText={setMaxPrice}
+                  onChangeText={(text) => handleFilterChange('maxPrice', text)}
                   keyboardType="numeric"
                 />
               </View>
@@ -364,7 +415,7 @@ const SearchScreen = () => {
                       borderColor: colors.border 
                     }
                   ]}
-                  onPress={() => setSortBy(option.key)}
+                  onPress={() => handleFilterChange('sortBy', option.key)}
                   activeOpacity={0.8}
                 >
                   <Ionicons 
@@ -402,15 +453,11 @@ const SearchScreen = () => {
             </Text>
           )}
         </View>
-        <TouchableOpacity
-          style={[styles.applyFiltersButton, { backgroundColor: colors.primary }]}
-          onPress={performSearch}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.applyFiltersText, { color: colors.background }]}>
-            {t('screens.search.applyFilters')}
+        <View style={styles.filterStatus}>
+          <Text style={[styles.filterStatusText, { color: colors.textSecondary }]}>
+            {t('common.filtersApplied')}
           </Text>
-        </TouchableOpacity>
+        </View>
       </View>
     );
   }, [hasSearched, searchResults.length, searchQuery, colors, t, performSearch]);
@@ -760,6 +807,16 @@ const styles = StyleSheet.create({
   applyFiltersText: {
     fontSize: 14,
     fontWeight: '600',
+  },
+  filterStatus: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0,0,0,0.05)',
+  },
+  filterStatusText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   emptyState: {
     flex: 1,
