@@ -20,7 +20,9 @@
     "done": "تم",
     "back": "رجوع",
     "language": "اللغة",
-    "direction": "الاتجاه"
+    "direction": "الاتجاه",
+    "logout": "تسجيل الخروج",
+    "logoutConfirm": "هل أنت متأكد من أنك تريد تسجيل الخروج؟"
   },
   "theme": {
     "light": "فاتح",
@@ -38,6 +40,56 @@
     "messages": "الرسائل",
     "favorites": "المفضلة",
     "categories": "الفئات"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "preferences": {
+      "title": "التفضيلات",
+      "language": {
+        "title": "اللغة",
+        "subtitle": "اختر لغتك المفضلة",
+        "english": "English",
+        "arabic": "العربية"
+      },
+      "theme": {
+        "title": "المظهر",
+        "subtitle": "اختر مظهرك المفضل",
+        "light": "مظهر فاتح",
+        "dark": "مظهر داكن"
+      }
+    },
+    "account": {
+      "security": {
+        "title": "الأمان"
+      }
+    },
+    "logout": {
+      "button": "تسجيل الخروج"
+    }
+  },
+  "screens": {
+    "login": {
+      "title": "مرحباً من شاشة تسجيل الدخول!",
+      "navigateButton": "انتقل إلى التطبيق الرئيسي"
+    },
+    "home": {
+      "title": "مرحباً من الشاشة الرئيسية!",
+      "searchButton": "انتقل إلى البحث",
+      "adDetailsButton": "انتقل إلى تفاصيل الإعلان"
+    },
+    "search": {
+      "title": "مرحباً من شاشة البحث!",
+      "backButton": "العودة إلى الرئيسية"
+    },
+    "adDetails": {
+      "title": "مرحباً من شاشة تفاصيل الإعلان!",
+      "adIdLabel": "معرف الإعلان",
+      "backButton": "العودة إلى الرئيسية"
+    },
+    "settings": {
+      "title": "مرحباً من شاشة الإعدادات!",
+      "backButton": "رجوع"
+    }
   },
   "auth": {
     "signIn": "تسجيل الدخول",

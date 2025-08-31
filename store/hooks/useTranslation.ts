@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { useAppSelector } from './useAppSelector';
-import { selectCurrentLanguage } from '../slices/languageSlice';
+import { useAppSelector, useAppDispatch } from './index';
+import { selectCurrentLanguage, setLanguage } from '../slices/languageSlice';
 import { getTranslation, SupportedLanguage, isRTL, getLanguageDirection } from '../../i18n/config';
 
 export const useTranslation = () => {
+  const dispatch = useAppDispatch();
   const currentLanguage = useAppSelector(selectCurrentLanguage);
 
   const translation = useMemo(() => {
@@ -54,12 +55,9 @@ export const useTranslation = () => {
 
   const changeLanguage = (language: SupportedLanguage) => {
     try {
-      // This would typically dispatch an action to change the language
-      // For now, we'll just return the language
-      return language;
+      dispatch(setLanguage(language));
     } catch (error) {
       console.error('Error changing language:', error);
-      return currentLanguage;
     }
   };
 

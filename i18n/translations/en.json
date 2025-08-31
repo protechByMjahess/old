@@ -20,7 +20,9 @@
     "done": "Done",
     "back": "Back",
     "language": "Language",
-    "direction": "Direction"
+    "direction": "Direction",
+    "logout": "Logout",
+    "logoutConfirm": "Are you sure you want to logout?"
   },
   "theme": {
     "light": "Light",
@@ -38,6 +40,56 @@
     "messages": "Messages",
     "favorites": "Favorites",
     "categories": "Categories"
+  },
+  "settings": {
+    "title": "Settings",
+    "preferences": {
+      "title": "Preferences",
+      "language": {
+        "title": "Language",
+        "subtitle": "Choose your preferred language",
+        "english": "English",
+        "arabic": "العربية"
+      },
+      "theme": {
+        "title": "Theme",
+        "subtitle": "Choose your preferred theme",
+        "light": "Light Theme",
+        "dark": "Dark Theme"
+      }
+    },
+    "account": {
+      "security": {
+        "title": "Security"
+      }
+    },
+    "logout": {
+      "button": "Sign Out"
+    }
+  },
+  "screens": {
+    "login": {
+      "title": "Hello from LoginScreen!",
+      "navigateButton": "Navigate to Main App"
+    },
+    "home": {
+      "title": "Hello from HomeScreen!",
+      "searchButton": "Navigate to Search",
+      "adDetailsButton": "Navigate to Ad Details"
+    },
+    "search": {
+      "title": "Hello from SearchScreen!",
+      "backButton": "Go Back to Home"
+    },
+    "adDetails": {
+      "title": "Hello from AdDetailsScreen!",
+      "adIdLabel": "Ad ID",
+      "backButton": "Go Back to Home"
+    },
+    "settings": {
+      "title": "Hello from SettingsScreen!",
+      "backButton": "Go Back"
+    }
   },
   "auth": {
     "signIn": "Sign In",
