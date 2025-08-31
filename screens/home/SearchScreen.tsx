@@ -33,10 +33,14 @@ const SearchScreen = () => {
   const [selectedCondition, setSelectedCondition] = useState<string | undefined>();
   const [sortBy, setSortBy] = useState<string>('relevance');
   const [searchResults, setSearchResults] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true); // Start with loading state
+  const [isLoading, setIsLoading] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [hasSearched, setHasSearched] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [filtersChanged, setFiltersChanged] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(0);
 
   const conditions = ['new', 'used', 'refurbished'];
   const sortOptions = [
@@ -47,49 +51,119 @@ const SearchScreen = () => {
     { key: 'date_oldest', label: t('screens.search.oldestFirst'), icon: 'time-outline' }
   ];
 
-  // Generate skeleton data for loading state
-  const skeletonData: Array<{ id: string }> = Array.from({ length: 6 }, (_, index) => ({ id: `skeleton-${index}` }));
+  // Generate skeleton data for loading state with realistic count
+  const getSkeletonData = useCallback((count: number = 6) => {
+    return Array.from({ length: count }, (_, index) => ({ id: `skeleton-${index}` }));
+  }, []);
+  
+  const skeletonData = getSkeletonData(8); // Show 8 skeletons for initial load
+
+  // Simulate realistic API call with proper timing and error handling
+  const simulateApiCall = useCallback(async (operation: 'initial' | 'search' | 'category') => {
+    try {
+      // Simulate network latency - shorter for search from navigation
+      let minDelay, maxDelay;
+      if (operation === 'search' && route.params?.initialQuery) {
+        // Faster for search from home screen
+        minDelay = 600;
+        maxDelay = 1200;
+      } else {
+        // Normal timing for other operations
+        minDelay = 800;
+        maxDelay = 2500;
+      }
+      const delay = Math.random() * (maxDelay - minDelay) + minDelay;
+      
+      // Simulate occasional network issues (5% chance)
+      if (Math.random() < 0.05) {
+        throw new Error('NETWORK_ERROR');
+      }
+      
+      // Simulate progress updates during API call
+      const progressInterval = setInterval(() => {
+        setLoadingProgress(prev => {
+          const increment = Math.random() * 15 + 5; // 5-20% increments
+          return Math.min(prev + increment, 90); // Cap at 90% until complete
+        });
+      }, 100);
+      
+      // Simulate server processing time
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      // Complete the progress
+      setLoadingProgress(100);
+      clearInterval(progressInterval);
+      
+      // Simulate occasional server errors (3% chance)
+      if (Math.random() < 0.03) {
+        throw new Error('SERVER_ERROR');
+      }
+      
+      // Simulate rate limiting (1% chance)
+      if (Math.random() < 0.01) {
+        throw new Error('RATE_LIMIT_ERROR');
+      }
+      
+      return { success: true, delay };
+    } catch (error) {
+      setLoadingProgress(0);
+      throw error;
+    }
+  }, [route.params]);
 
   // Initial search when component mounts or route params change
   useEffect(() => {
-    // Simulate initial loading delay to show skeletons
-    const initialLoadTimer = setTimeout(() => {
-      if (route.params?.searchIn === 'category' && route.params?.categoryId) {
-        const categoryProducts = getProductsByCategory(route.params.categoryId);
-        setSearchResults(categoryProducts);
-        setHasSearched(true);
-        setIsLoading(false);
-      } else if (route.params?.searchIn === 'categories') {
-        setSearchResults([]);
-        setHasSearched(false);
-        setIsLoading(false);
-      } else if (route.params?.searchIn === 'products') {
-        performSearch();
-      } else if (route.params?.initialQuery) {
-        // If there's an initial query, perform search
-        performSearch();
-      } else {
-        // Default case: show empty state after loading
-        setHasSearched(false);
-        setIsLoading(false);
+    const performInitialLoad = async () => {
+      try {
+        // Check if we're coming with search params - if so, skip initial loading and go directly to search
+        const hasSearchParams = route.params?.searchIn === 'products' || route.params?.initialQuery;
+        
+        if (hasSearchParams) {
+          // Skip initial loading animation and go directly to search
+          setIsInitialLoading(false);
+          setHasSearched(false);
+          return;
+        }
+        
+        setIsInitialLoading(true);
+        setError(null);
+        setLoadingProgress(0);
+        
+        // Simulate API call for initial load (only when no search params)
+        await simulateApiCall('initial');
+        
+        if (route.params?.searchIn === 'category' && route.params?.categoryId) {
+          const categoryProducts = getProductsByCategory(route.params.categoryId);
+          setSearchResults(categoryProducts);
+          setHasSearched(true);
+        } else if (route.params?.searchIn === 'categories') {
+          setSearchResults([]);
+          setHasSearched(false);
+        } else {
+          setHasSearched(false);
+        }
+      } catch (error) {
+        console.error('Initial load error:', error);
+        setError(error instanceof Error ? error.message : 'Unknown error occurred');
+        setRetryCount(prev => prev + 1);
+      } finally {
+        setIsInitialLoading(false);
       }
-    }, 1500); // Show skeletons for 1.5 seconds
+    };
 
-    return () => clearTimeout(initialLoadTimer);
-  }, [route.params, getProductsByCategory]);
-
-  // Track filter changes
-  useEffect(() => {
-    if (hasSearched) {
-      setFiltersChanged(true);
-    }
-  }, [selectedCategory, selectedLocation, selectedCondition, sortBy, minPrice, maxPrice]);
+    performInitialLoad();
+  }, [route.params, getProductsByCategory, simulateApiCall]);
 
   const performSearch = useCallback(async () => {
     try {
       setIsLoading(true);
       setHasSearched(true);
       setFiltersChanged(false);
+      setError(null);
+      setLoadingProgress(0);
+
+      // Simulate API call for search
+      await simulateApiCall('search');
 
       const filters: SearchFilters = {
         query: searchQuery || undefined,
@@ -105,11 +179,28 @@ const SearchScreen = () => {
       setSearchResults(results.products);
     } catch (error) {
       console.error('Search error:', error);
+      setError(error instanceof Error ? error.message : 'Search failed');
       setSearchResults([]);
+      setRetryCount(prev => prev + 1);
     } finally {
       setIsLoading(false);
     }
-  }, [searchQuery, selectedCategory, selectedLocation, minPrice, maxPrice, selectedCondition, sortBy, searchProducts]);
+  }, [searchQuery, selectedCategory, selectedLocation, minPrice, maxPrice, selectedCondition, sortBy, searchProducts, simulateApiCall]);
+
+  // Handle search operations
+  useEffect(() => {
+    // If we have search params, trigger search immediately
+    if (route.params && (route.params.searchIn === 'products' || route.params.initialQuery)) {
+      performSearch();
+    }
+  }, [route.params, performSearch]);
+
+  // Track filter changes
+  useEffect(() => {
+    if (hasSearched) {
+      setFiltersChanged(true);
+    }
+  }, [selectedCategory, selectedLocation, selectedCondition, sortBy, minPrice, maxPrice]);
 
   const handleApplyFilters = useCallback(() => {
     performSearch();
@@ -467,6 +558,73 @@ const SearchScreen = () => {
     <View style={styles.itemSeparator} />
   ), []);
 
+  const renderErrorState = useCallback(() => {
+    if (!error) return null;
+
+    const isNetworkError = error === 'NETWORK_ERROR';
+    const isServerError = error === 'SERVER_ERROR';
+    const isRateLimitError = error === 'RATE_LIMIT_ERROR';
+    
+    const getErrorIcon = () => {
+      if (isNetworkError) return "wifi-outline";
+      if (isRateLimitError) return "time-outline";
+      return "server-outline";
+    };
+    
+    const getErrorTitle = () => {
+      if (isNetworkError) return 'Network Error';
+      if (isRateLimitError) return 'Too Many Requests';
+      return 'Server Error';
+    };
+    
+    const getErrorSubtitle = () => {
+      if (isNetworkError) return 'Please check your internet connection and try again.';
+      if (isRateLimitError) return 'You\'ve made too many requests. Please wait a moment and try again.';
+      return 'Something went wrong on our end. Please try again.';
+    };
+    
+    return (
+      <View style={styles.errorState}>
+        <View style={[styles.errorStateIcon, { backgroundColor: colors.error }]}>
+          <Ionicons 
+            name={getErrorIcon()} 
+            size={48} 
+            color={colors.background} 
+          />
+        </View>
+        <Text style={[styles.errorStateTitle, { color: colors.text }]}>
+          {getErrorTitle()}
+        </Text>
+        <Text style={[styles.errorStateSubtitle, { color: colors.textSecondary }]}>
+          {getErrorSubtitle()}
+        </Text>
+        <TouchableOpacity
+          style={[styles.retryButton, { backgroundColor: colors.primary }]}
+                       onPress={() => {
+               setError(null);
+               if (hasSearched) {
+                 performSearch();
+               } else {
+                 // Retry initial load by resetting state
+                 setIsInitialLoading(true);
+                 setRetryCount(0);
+                 // Trigger a re-render to retry
+                 setTimeout(() => {
+                   setIsInitialLoading(false);
+                 }, 100);
+               }
+             }}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="refresh" size={20} color={colors.background} />
+          <Text style={[styles.retryButtonText, { color: colors.background }]}>
+            {retryCount > 0 ? `Retry (${retryCount})` : 'Retry'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }, [error, retryCount, hasSearched, colors, performSearch]);
+
   const renderEmptyState = useCallback(() => {
     if (!hasSearched) {
       return (
@@ -531,9 +689,9 @@ const SearchScreen = () => {
         </View>
       </View>
 
-                      {isLoading ? (
+                      {(isLoading || isInitialLoading) ? (
           <FlatList
-            data={skeletonData}
+            data={isInitialLoading ? getSkeletonData(8) : getSkeletonData(route.params?.initialQuery ? 4 : 6)}
             renderItem={renderSkeletonItem}
             keyExtractor={(item) => item.id}
             ListHeaderComponent={
@@ -560,7 +718,7 @@ const SearchScreen = () => {
                 {renderResultsHeader()}
               </View>
             }
-            ListEmptyComponent={renderEmptyState()}
+            ListEmptyComponent={error ? renderErrorState() : renderEmptyState()}
             contentContainerStyle={styles.contentContainer}
             showsVerticalScrollIndicator={false}
             horizontal={false}
@@ -864,6 +1022,46 @@ const styles = StyleSheet.create({
   productCardContainer: {
     alignItems: 'center',
     paddingHorizontal: 20,
+  },
+  errorState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+    minHeight: 400,
+  },
+  errorStateIcon: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
+  errorStateTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  errorStateSubtitle: {
+    fontSize: 16,
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
+    paddingHorizontal: 20,
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+    gap: 8,
+  },
+  retryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 
