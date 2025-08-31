@@ -1,0 +1,77 @@
+{
+  "common": {
+    "appName": "تطبيق OLX",
+    "loading": "جاري التحميل...",
+    "error": "خطأ",
+    "success": "نجح",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "search": "بحث",
+    "filter": "تصفية",
+    "sort": "ترتيب",
+    "refresh": "تحديث",
+    "retry": "إعادة المحاولة",
+    "close": "إغلاق",
+    "next": "التالي",
+    "previous": "السابق",
+    "done": "تم",
+    "back": "رجوع",
+    "language": "اللغة",
+    "direction": "الاتجاه"
+  },
+  "theme": {
+    "light": "فاتح",
+    "dark": "داكن",
+    "currentTheme": "المظهر الحالي",
+    "toggleTheme": "تبديل المظهر",
+    "themeMode": "وضع المظهر",
+    "auto": "تلقائي"
+  },
+  "navigation": {
+    "home": "الرئيسية",
+    "profile": "الملف الشخصي",
+    "settings": "الإعدادات",
+    "notifications": "الإشعارات",
+    "messages": "الرسائل",
+    "favorites": "المفضلة",
+    "categories": "الفئات"
+  },
+  "auth": {
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "signOut": "تسجيل الخروج",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "rememberMe": "تذكرني",
+    "createAccount": "إنشاء حساب",
+    "alreadyHaveAccount": "لديك حساب بالفعل؟",
+    "dontHaveAccount": "ليس لديك حساب؟"
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب",
+    "invalidEmail": "يرجى إدخال بريد إلكتروني صحيح",
+    "passwordTooShort": "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
+    "passwordsDoNotMatch": "كلمات المرور غير متطابقة",
+    "invalidPhone": "يرجى إدخال رقم هاتف صحيح"
+  },
+  "errors": {
+    "networkError": "خطأ في الشبكة. يرجى التحقق من الاتصال.",
+    "serverError": "خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً.",
+    "unknownError": "حدث خطأ غير معروف.",
+    "permissionDenied": "تم رفض الإذن.",
+    "notFound": "غير موجود."
+  },
+  "messages": {
+    "welcome": "مرحباً بك في OLX",
+    "noResults": "لم يتم العثور على نتائج",
+    "noData": "لا توجد بيانات متاحة",
+    "connectionLost": "انقطع الاتصال",
+    "reconnecting": "إعادة الاتصال...",
+    "lastUpdated": "آخر تحديث"
+  }
+}

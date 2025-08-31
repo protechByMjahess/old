@@ -9,15 +9,24 @@ OLX/
 ├── store/
 │   ├── store.ts          # Redux store configuration
 │   ├── slices/
-│   │   └── themeSlice.ts # Theme state management
+│   │   ├── themeSlice.ts # Theme state management
+│   │   └── languageSlice.ts # Language state management
 │   └── hooks/
 │       ├── index.ts      # Hook exports
 │       ├── useAppDispatch.ts
 │       ├── useAppSelector.ts
-│       └── useTheme.ts   # Custom theme hook
+│       ├── useTheme.ts   # Custom theme hook
+│       └── useTranslation.ts # Custom translation hook
+├── i18n/
+│   ├── config.ts         # i18n configuration
+│   └── translations/
+│       ├── en.json       # English translations
+│       └── ar.json       # Arabic translations
+├── components/
+│   └── LanguageSwitcher.tsx # Language switcher component
 ├── helpers/
 │   └── themes.ts         # Theme color definitions
-├── App.tsx               # Main app with theme demo
+├── App.tsx               # Main app with theme and i18n demo
 └── package.json
 ```
 
@@ -25,9 +34,10 @@ OLX/
 
 - **Redux Toolkit**: Modern Redux with simplified setup
 - **Theme System**: Light and dark theme support
+- **Internationalization (i18n)**: English and Arabic language support with RTL support
 - **Type Safety**: Full TypeScript support
 - **Error Handling**: Robust error handling to prevent app crashes
-- **Custom Hooks**: Easy-to-use hooks for theme management
+- **Custom Hooks**: Easy-to-use hooks for theme and translation management
 
 ## Theme Colors
 
@@ -68,6 +78,24 @@ const MyComponent = () => {
 };
 ```
 
+### Using the Translation Hook
+
+```typescript
+import { useTranslation } from './store/hooks/useTranslation';
+
+const MyComponent = () => {
+  const { t, currentLanguage, isRTL, direction } = useTranslation();
+
+  return (
+    <View style={{ direction: direction }}>
+      <Text>{t('common.welcome')}</Text>
+      <Text>{t('common.currentLanguage')}: {currentLanguage}</Text>
+      <Text>{t('common.direction')}: {isRTL ? 'RTL' : 'LTR'}</Text>
+    </View>
+  );
+};
+```
+
 ### Available Theme Actions
 
 - `toggleTheme()`: Switches between light and dark themes
@@ -75,6 +103,14 @@ const MyComponent = () => {
 - `colors`: Object containing all theme colors
 - `mode`: Current theme mode ('light' | 'dark')
 - `isDarkMode`: Boolean indicating if dark theme is active
+
+### Available Translation Actions
+
+- `t(key)`: Translates a key to the current language
+- `currentLanguage`: Current language code ('en' | 'ar')
+- `isRTL`: Boolean indicating if current language is RTL
+- `direction`: Text direction ('ltr' | 'rtl')
+- `changeLanguage(lang)`: Changes the current language
 
 ### Using Theme Colors
 
@@ -107,7 +143,9 @@ The theme system includes comprehensive error handling:
 1. Install dependencies: `npm install`
 2. Start the app: `npm start`
 3. Use the theme toggle button to switch between themes
-4. Observe how all UI elements adapt to the selected theme
+4. Use the language switcher to change between English and Arabic
+5. Observe how all UI elements adapt to the selected theme and language
+6. Notice RTL support for Arabic language
 
 ## Adding New Themes
 
@@ -121,3 +159,23 @@ export const customTheme: ThemeColors = {
 ```
 
 Then add it to your theme slice and update the logic accordingly.
+
+## Adding New Languages
+
+To add new languages:
+
+1. Create a new translation file in `i18n/translations/` (e.g., `fr.json`)
+2. Update `i18n/config.ts` to include the new language
+3. Add the language to the `supportedLanguages` array
+4. Update the language slice if needed
+
+Example:
+```typescript
+// i18n/config.ts
+export const i18nConfig: I18nConfig = {
+  defaultLanguage: 'en',
+  supportedLanguages: ['en', 'ar', 'fr'],
+  fallbackLanguage: 'en',
+  rtlLanguages: ['ar', 'he'],
+};
+```
