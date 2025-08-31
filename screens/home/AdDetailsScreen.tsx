@@ -86,7 +86,13 @@ const AdDetailsScreen = () => {
         />
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle" size={64} color={colors.error} />
-          <Text style={[styles.errorText, { color: colors.text }]}>
+          <Text style={[
+            styles.errorText, 
+            { 
+              color: colors.text,
+              textAlign: isRTL ? 'right' : 'left'
+            }
+          ]}>
             {t('screens.adDetails.productNotFound')}
           </Text>
           <TouchableOpacity
@@ -111,15 +117,30 @@ const AdDetailsScreen = () => {
       />
       
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <View style={styles.headerContent}>
+        <View style={[
+          styles.headerContent,
+          { flexDirection: isRTL ? 'row-reverse' : 'row' }
+        ]}>
           <TouchableOpacity
             style={[styles.backButton, { backgroundColor: colors.surface }]}
             onPress={() => navigation.goBack()}
             activeOpacity={0.8}
           >
-            <Ionicons name="arrow-back" size={24} color={colors.text} />
+            <Ionicons 
+              name={isRTL ? "arrow-forward" : "arrow-back"} 
+              size={24} 
+              color={colors.text} 
+            />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+          <Text style={[
+            styles.headerTitle, 
+            { 
+              color: colors.text,
+              textAlign: isRTL ? 'right' : 'left',
+              marginLeft: isRTL ? 16 : 16,
+              marginRight: isRTL ? 16 : 16
+            }
+          ]} numberOfLines={1}>
             {product.title}
           </Text>
           <TouchableOpacity
@@ -148,14 +169,28 @@ const AdDetailsScreen = () => {
             resizeMode="cover"
           />
           {product.isFeatured && (
-            <View style={[styles.featuredBadge, { backgroundColor: colors.accent }]}>
+            <View style={[
+              styles.featuredBadge, 
+              { 
+                backgroundColor: colors.accent,
+                left: isRTL ? undefined : 16,
+                right: isRTL ? 16 : undefined
+              }
+            ]}>
               <Text style={[styles.featuredText, { color: colors.background }]}>
                 {t('products.featured')}
               </Text>
             </View>
           )}
           {product.isPromoted && (
-            <View style={[styles.promotedBadge, { backgroundColor: colors.primary }]}>
+            <View style={[
+              styles.promotedBadge, 
+              { 
+                backgroundColor: colors.primary,
+                left: isRTL ? 16 : undefined,
+                right: isRTL ? undefined : 16
+              }
+            ]}>
               <Text style={[styles.promotedText, { color: colors.background }]}>
                 {t('products.promoted')}
               </Text>
@@ -188,39 +223,101 @@ const AdDetailsScreen = () => {
 
         <View style={[styles.content, { backgroundColor: colors.surface }]}>
           <View style={styles.titleSection}>
-            <Text style={[styles.title, { color: colors.text }]} numberOfLines={3}>
+            <Text style={[
+              styles.title, 
+              { 
+                color: colors.text,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]} numberOfLines={3}>
               {product.title}
             </Text>
-            <Text style={[styles.price, { color: colors.primary }]}>
+            <Text style={[
+              styles.price, 
+              { 
+                color: colors.primary,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {formatPrice(product.price, product.currency)}
             </Text>
           </View>
 
           <View style={[styles.metaSection, { borderTopColor: colors.border }]}>
-            <View style={styles.metaRow}>
-              <View style={styles.metaItem}>
+            <View style={[
+              styles.metaRow,
+              { flexDirection: isRTL ? 'row-reverse' : 'row' }
+            ]}>
+              <View style={[
+                styles.metaItem,
+                { flexDirection: isRTL ? 'row-reverse' : 'row' }
+              ]}>
                 <Ionicons name="location" size={20} color={colors.textSecondary} />
-                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                <Text style={[
+                  styles.metaText, 
+                  { 
+                    color: colors.textSecondary,
+                    marginLeft: isRTL ? 0 : 8,
+                    marginRight: isRTL ? 8 : 0,
+                    textAlign: isRTL ? 'right' : 'left'
+                  }
+                ]}>
                   {product.location.name}
                 </Text>
               </View>
-              <View style={styles.metaItem}>
+              <View style={[
+                styles.metaItem,
+                { flexDirection: isRTL ? 'row-reverse' : 'row' }
+              ]}>
                 <Ionicons name="calendar" size={20} color={colors.textSecondary} />
-                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                <Text style={[
+                  styles.metaText, 
+                  { 
+                    color: colors.textSecondary,
+                    marginLeft: isRTL ? 0 : 8,
+                    marginRight: isRTL ? 8 : 0,
+                    textAlign: isRTL ? 'right' : 'left'
+                  }
+                ]}>
                   {formatDate(product.postedDate)}
                 </Text>
               </View>
             </View>
-            <View style={styles.metaRow}>
-              <View style={styles.metaItem}>
+            <View style={[
+              styles.metaRow,
+              { flexDirection: isRTL ? 'row-reverse' : 'row' }
+            ]}>
+              <View style={[
+                styles.metaItem,
+                { flexDirection: isRTL ? 'row-reverse' : 'row' }
+              ]}>
                 <Ionicons name="eye" size={20} color={colors.textSecondary} />
-                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                <Text style={[
+                  styles.metaText, 
+                  { 
+                    color: colors.textSecondary,
+                    marginLeft: isRTL ? 0 : 8,
+                    marginRight: isRTL ? 8 : 0,
+                    textAlign: isRTL ? 'right' : 'left'
+                  }
+                ]}>
                   {product.views} {t('products.views')}
                 </Text>
               </View>
-              <View style={styles.metaItem}>
+              <View style={[
+                styles.metaItem,
+                { flexDirection: isRTL ? 'row-reverse' : 'row' }
+              ]}>
                 <Ionicons name="heart" size={20} color={colors.textSecondary} />
-                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                <Text style={[
+                  styles.metaText, 
+                  { 
+                    color: colors.textSecondary,
+                    marginLeft: isRTL ? 0 : 8,
+                    marginRight: isRTL ? 8 : 0,
+                    textAlign: isRTL ? 'right' : 'left'
+                  }
+                ]}>
                   {product.favorites} {t('products.favorites')}
                 </Text>
               </View>
@@ -228,10 +325,22 @@ const AdDetailsScreen = () => {
           </View>
 
           <View style={[styles.section, { borderTopColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <Text style={[
+              styles.sectionTitle, 
+              { 
+                color: colors.text,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {t('products.condition')}
             </Text>
-            <View style={[styles.conditionBadge, { backgroundColor: colors.primary }]}>
+            <View style={[
+              styles.conditionBadge, 
+              { 
+                backgroundColor: colors.primary,
+                alignSelf: isRTL ? 'flex-end' : 'flex-start'
+              }
+            ]}>
               <Text style={[styles.conditionText, { color: colors.background }]}>
                 {t(`products.${product.condition}`)}
               </Text>
@@ -239,22 +348,51 @@ const AdDetailsScreen = () => {
           </View>
 
           <View style={[styles.section, { borderTopColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <Text style={[
+              styles.sectionTitle, 
+              { 
+                color: colors.text,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {t('products.description')}
             </Text>
-            <Text style={[styles.description, { color: colors.textSecondary }]}>
+            <Text style={[
+              styles.description, 
+              { 
+                color: colors.textSecondary,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {product.description}
             </Text>
           </View>
 
           <View style={[styles.section, { borderTopColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <Text style={[
+              styles.sectionTitle, 
+              { 
+                color: colors.text,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {t('products.features')}
             </Text>
             {product.features.map((feature, index) => (
-              <View key={index} style={styles.featureItem}>
+              <View key={index} style={[
+                styles.featureItem,
+                { flexDirection: isRTL ? 'row-reverse' : 'row' }
+              ]}>
                 <Ionicons name="checkmark-circle" size={20} color={colors.success} />
-                <Text style={[styles.featureText, { color: colors.textSecondary }]}>
+                <Text style={[
+                  styles.featureText, 
+                  { 
+                    color: colors.textSecondary,
+                    marginLeft: isRTL ? 0 : 12,
+                    marginRight: isRTL ? 12 : 0,
+                    textAlign: isRTL ? 'right' : 'left'
+                  }
+                ]}>
                   {feature}
                 </Text>
               </View>
@@ -262,25 +400,63 @@ const AdDetailsScreen = () => {
           </View>
 
           <View style={[styles.section, { borderTopColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <Text style={[
+              styles.sectionTitle, 
+              { 
+                color: colors.text,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {t('products.seller')}
             </Text>
-            <View style={styles.sellerInfo}>
+            <View style={[
+              styles.sellerInfo,
+              { flexDirection: isRTL ? 'row-reverse' : 'row' }
+            ]}>
               <View style={styles.sellerDetails}>
-                <Text style={[styles.sellerName, { color: colors.text }]}>
+                <Text style={[
+                  styles.sellerName, 
+                  { 
+                    color: colors.text,
+                    textAlign: isRTL ? 'right' : 'left'
+                  }
+                ]}>
                   {product.seller.name}
                 </Text>
-                <View style={styles.sellerMeta}>
-                  <View style={styles.ratingContainer}>
+                <View style={[
+                  styles.sellerMeta,
+                  { flexDirection: isRTL ? 'row-reverse' : 'row' }
+                ]}>
+                  <View style={[
+                    styles.ratingContainer,
+                    { flexDirection: isRTL ? 'row-reverse' : 'row' }
+                  ]}>
                     <Ionicons name="star" size={16} color={colors.warning} />
-                    <Text style={[styles.rating, { color: colors.textSecondary }]}>
+                    <Text style={[
+                      styles.rating, 
+                      { 
+                        color: colors.textSecondary,
+                        marginLeft: isRTL ? 0 : 4,
+                        marginRight: isRTL ? 4 : 0
+                      }
+                    ]}>
                       {product.seller.rating}
                     </Text>
                   </View>
                   {product.seller.verified && (
-                    <View style={styles.verifiedContainer}>
+                    <View style={[
+                      styles.verifiedContainer,
+                      { flexDirection: isRTL ? 'row-reverse' : 'row' }
+                    ]}>
                       <Ionicons name="checkmark-circle" size={16} color={colors.success} />
-                      <Text style={[styles.verifiedText, { color: colors.success }]}>
+                      <Text style={[
+                        styles.verifiedText, 
+                        { 
+                          color: colors.success,
+                          marginLeft: isRTL ? 0 : 4,
+                          marginRight: isRTL ? 4 : 0
+                        }
+                      ]}>
                         {t('products.verified')}
                       </Text>
                     </View>
@@ -291,42 +467,90 @@ const AdDetailsScreen = () => {
           </View>
 
           <View style={[styles.section, { borderTopColor: colors.border }]}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <Text style={[
+              styles.sectionTitle, 
+              { 
+                color: colors.text,
+                textAlign: isRTL ? 'right' : 'left'
+              }
+            ]}>
               {t('products.contactInfo')}
             </Text>
-            <View style={styles.contactButtons}>
+            <View style={[
+              styles.contactButtons,
+              { flexDirection: isRTL ? 'row-reverse' : 'row' }
+            ]}>
               {product.contactInfo.phone && (
                 <TouchableOpacity
-                  style={[styles.contactButton, { backgroundColor: colors.success }]}
+                  style={[
+                    styles.contactButton, 
+                    { 
+                      backgroundColor: colors.success,
+                      flexDirection: isRTL ? 'row-reverse' : 'row'
+                    }
+                  ]}
                   onPress={() => handleContact('phone', product.contactInfo.phone!)}
                   activeOpacity={0.8}
                 >
                   <Ionicons name="call" size={20} color={colors.background} />
-                  <Text style={[styles.contactButtonText, { color: colors.background }]}>
+                  <Text style={[
+                    styles.contactButtonText, 
+                    { 
+                      color: colors.background,
+                      marginLeft: isRTL ? 0 : 8,
+                      marginRight: isRTL ? 8 : 0
+                    }
+                  ]}>
                     {t('screens.adDetails.call')}
                   </Text>
                 </TouchableOpacity>
               )}
               {product.contactInfo.whatsapp && (
                 <TouchableOpacity
-                  style={[styles.contactButton, { backgroundColor: colors.success }]}
+                  style={[
+                    styles.contactButton, 
+                    { 
+                      backgroundColor: colors.success,
+                      flexDirection: isRTL ? 'row-reverse' : 'row'
+                    }
+                  ]}
                   onPress={() => handleContact('whatsapp', product.contactInfo.whatsapp!)}
                   activeOpacity={0.8}
                 >
                   <Ionicons name="logo-whatsapp" size={20} color={colors.background} />
-                  <Text style={[styles.contactButtonText, { color: colors.background }]}>
+                  <Text style={[
+                    styles.contactButtonText, 
+                    { 
+                      color: colors.background,
+                      marginLeft: isRTL ? 0 : 8,
+                      marginRight: isRTL ? 8 : 0
+                    }
+                  ]}>
                     WhatsApp
                   </Text>
                 </TouchableOpacity>
               )}
               {product.contactInfo.email && (
                 <TouchableOpacity
-                  style={[styles.contactButton, { backgroundColor: colors.primary }]}
+                  style={[
+                    styles.contactButton, 
+                    { 
+                      backgroundColor: colors.primary,
+                      flexDirection: isRTL ? 'row-reverse' : 'row'
+                    }
+                  ]}
                   onPress={() => handleContact('email', product.contactInfo.email!)}
                   activeOpacity={0.8}
                 >
                   <Ionicons name="mail" size={20} color={colors.background} />
-                  <Text style={[styles.contactButtonText, { color: colors.background }]}>
+                  <Text style={[
+                    styles.contactButtonText, 
+                    { 
+                      color: colors.background,
+                      marginLeft: isRTL ? 0 : 8,
+                      marginRight: isRTL ? 8 : 0
+                    }
+                  ]}>
                     {t('screens.adDetails.email')}
                   </Text>
                 </TouchableOpacity>
@@ -349,7 +573,6 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   headerContent: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -357,7 +580,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     flex: 1,
-    marginHorizontal: 16,
   },
   backButton: {
     width: 40,
@@ -389,7 +611,6 @@ const styles = StyleSheet.create({
   featuredBadge: {
     position: 'absolute',
     top: 16,
-    left: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
@@ -401,7 +622,6 @@ const styles = StyleSheet.create({
   promotedBadge: {
     position: 'absolute',
     top: 16,
-    right: 16,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
@@ -456,13 +676,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   metaItem: {
-    flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
   },
   metaText: {
     fontSize: 16,
-    marginLeft: 8,
   },
   section: {
     borderTopWidth: 1,
@@ -475,7 +693,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   conditionBadge: {
-    alignSelf: 'flex-start',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
@@ -489,17 +706,14 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   featureItem: {
-    flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
   },
   featureText: {
     fontSize: 16,
-    marginLeft: 12,
     flex: 1,
   },
   sellerInfo: {
-    flexDirection: 'row',
     alignItems: 'center',
   },
   sellerDetails: {
@@ -511,34 +725,27 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   sellerMeta: {
-    flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
   },
   ratingContainer: {
-    flexDirection: 'row',
     alignItems: 'center',
   },
   rating: {
     fontSize: 14,
-    marginLeft: 4,
   },
   verifiedContainer: {
-    flexDirection: 'row',
     alignItems: 'center',
   },
   verifiedText: {
     fontSize: 14,
-    marginLeft: 4,
     fontWeight: '600',
   },
   contactButtons: {
-    flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
   },
   contactButton: {
-    flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -549,7 +756,6 @@ const styles = StyleSheet.create({
   contactButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    marginLeft: 8,
   },
   errorContainer: {
     flex: 1,
