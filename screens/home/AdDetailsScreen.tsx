@@ -1,28 +1,107 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, StatusBar } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, SafeAreaView, StatusBar, ScrollView, TouchableOpacity, Image, Linking, Dimensions } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { Ionicons } from '@expo/vector-icons';
 import { HomeStackTabParamList } from '../../navigation/types';
 import { useTheme } from '../../store/hooks/useTheme';
 import { useTranslation } from '../../store/hooks/useTranslation';
-import { Ionicons } from '@expo/vector-icons';
+import { useLocalData } from '../../hooks/useLocalData';
+import { Product } from '../../hooks/useLocalData';
 
 type AdDetailsScreenNavigationProp = StackNavigationProp<HomeStackTabParamList, 'AdDetailsScreen'>;
 type AdDetailsScreenRouteProp = RouteProp<HomeStackTabParamList, 'AdDetailsScreen'>;
+
+const { width: screenWidth } = Dimensions.get('window');
 
 const AdDetailsScreen = () => {
   const navigation = useNavigation<AdDetailsScreenNavigationProp>();
   const route = useRoute<AdDetailsScreenRouteProp>();
   const { colors, isDarkMode } = useTheme();
-  const { t, currentLanguage, isRTL } = useTranslation();
+  const { t, isRTL } = useTranslation();
+  const { getProductById } = useLocalData();
+  
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(false);
 
-  const handleClose = () => {
+  const product = getProductById(route.params.adId);
+
+  const handleImagePress = useCallback((index: number) => {
     try {
-      navigation.goBack();
+      setCurrentImageIndex(index);
     } catch (error) {
-      console.error('Navigation error:', error);
+      console.error('Image selection error:', error);
+    }
+  }, []);
+
+  const handleFavorite = useCallback(() => {
+    try {
+      setIsFavorite(!isFavorite);
+    } catch (error) {
+      console.error('Favorite toggle error:', error);
+    }
+  }, [isFavorite]);
+
+  const handleContact = useCallback(async (type: 'phone' | 'whatsapp' | 'email', value: string) => {
+    try {
+      switch (type) {
+        case 'phone':
+          await Linking.openURL(`tel:${value}`);
+          break;
+        case 'whatsapp':
+          await Linking.openURL(`whatsapp://send?phone=${value}`);
+          break;
+        case 'email':
+          await Linking.openURL(`mailto:${value}`);
+          break;
+      }
+    } catch (error) {
+      console.error('Contact action error:', error);
+    }
+  }, []);
+
+  const formatPrice = (price: number, currency: string) => {
+    try {
+      return `${currency} ${price.toLocaleString()}`;
+    } catch (error) {
+      return `${currency} ${price}`;
     }
   };
+
+  const formatDate = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString();
+    } catch (error) {
+      return dateString;
+    }
+  };
+
+  if (!product) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <StatusBar 
+          barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+          backgroundColor={colors.background}
+        />
+        <View style={styles.errorContainer}>
+          <Ionicons name="alert-circle" size={64} color={colors.error} />
+          <Text style={[styles.errorText, { color: colors.text }]}>
+            {t('screens.adDetails.productNotFound')}
+          </Text>
+          <TouchableOpacity
+            style={[styles.backButton, { backgroundColor: colors.primary }]}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.backButtonText, { color: colors.background }]}>
+              {t('common.back')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -31,54 +110,231 @@ const AdDetailsScreen = () => {
         backgroundColor={colors.background}
       />
       
-      {/* Modal Header */}
       <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <View style={styles.headerContent}>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
-            {t('screens.adDetails.title')}
-          </Text>
           <TouchableOpacity
-            style={[styles.closeButton, { backgroundColor: colors.surface }]}
-            onPress={handleClose}
+            style={[styles.backButton, { backgroundColor: colors.surface }]}
+            onPress={() => navigation.goBack()}
             activeOpacity={0.8}
           >
-            <Ionicons name="close" size={24} color={colors.text} />
+            <Ionicons name="arrow-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+            {product.title}
+          </Text>
+          <TouchableOpacity
+            style={[styles.favoriteButton, { backgroundColor: colors.surface }]}
+            onPress={handleFavorite}
+            activeOpacity={0.8}
+          >
+            <Ionicons 
+              name={isFavorite ? "heart" : "heart-outline"} 
+              size={24} 
+              color={isFavorite ? colors.error : colors.text} 
+            />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Ad Details Content */}
-      <View style={[styles.content, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
-        <View style={[styles.adIconContainer, { backgroundColor: colors.primary }]}>
-          <Ionicons name="document-text" size={48} color={colors.background} />
-        </View>
-        
-        <Text style={[styles.title, { color: colors.text }]}>
-          {t('screens.adDetails.title')}
-        </Text>
-        
-        <View style={[styles.adIdContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={[styles.adIdLabel, { color: colors.textSecondary }]}>
-            {t('screens.adDetails.adIdLabel')}:
-          </Text>
-          <Text style={[styles.adIdValue, { color: colors.text }]}>
-            {route.params.adId}
-          </Text>
+      <ScrollView 
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.imageSection}>
+          <Image 
+            source={{ uri: product.images[currentImageIndex] || product.mainImage }} 
+            style={styles.mainImage}
+            resizeMode="cover"
+          />
+          {product.isFeatured && (
+            <View style={[styles.featuredBadge, { backgroundColor: colors.accent }]}>
+              <Text style={[styles.featuredText, { color: colors.background }]}>
+                {t('products.featured')}
+              </Text>
+            </View>
+          )}
+          {product.isPromoted && (
+            <View style={[styles.promotedBadge, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.promotedText, { color: colors.background }]}>
+                {t('products.promoted')}
+              </Text>
+            </View>
+          )}
+          
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.thumbnailContainer}
+          >
+            {product.images.map((image, index) => (
+              <TouchableOpacity
+                key={index}
+                style={[
+                  styles.thumbnail, 
+                  { 
+                    borderColor: currentImageIndex === index ? colors.primary : colors.border,
+                    backgroundColor: colors.surface
+                  }
+                ]}
+                onPress={() => handleImagePress(index)}
+                activeOpacity={0.8}
+              >
+                <Image source={{ uri: image }} style={styles.thumbnailImage} />
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
-        {/* Language and Theme Info */}
-        <View style={[styles.infoContainer, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.infoText, { color: colors.text }]}>
-            {t('common.language')}: {currentLanguage.toUpperCase()}
-          </Text>
-          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-            {t('common.direction')}: {isRTL ? 'RTL' : 'LTR'}
-          </Text>
-          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-            {t('theme.currentTheme')}: {t(`theme.${isDarkMode ? 'dark' : 'light'}`)}
-          </Text>
+        <View style={[styles.content, { backgroundColor: colors.surface }]}>
+          <View style={styles.titleSection}>
+            <Text style={[styles.title, { color: colors.text }]} numberOfLines={3}>
+              {product.title}
+            </Text>
+            <Text style={[styles.price, { color: colors.primary }]}>
+              {formatPrice(product.price, product.currency)}
+            </Text>
+          </View>
+
+          <View style={[styles.metaSection, { borderTopColor: colors.border }]}>
+            <View style={styles.metaRow}>
+              <View style={styles.metaItem}>
+                <Ionicons name="location" size={20} color={colors.textSecondary} />
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                  {product.location.name}
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Ionicons name="calendar" size={20} color={colors.textSecondary} />
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                  {formatDate(product.postedDate)}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaItem}>
+                <Ionicons name="eye" size={20} color={colors.textSecondary} />
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                  {product.views} {t('products.views')}
+                </Text>
+              </View>
+              <View style={styles.metaItem}>
+                <Ionicons name="heart" size={20} color={colors.textSecondary} />
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
+                  {product.favorites} {t('products.favorites')}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.section, { borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t('products.condition')}
+            </Text>
+            <View style={[styles.conditionBadge, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.conditionText, { color: colors.background }]}>
+                {t(`products.${product.condition}`)}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.section, { borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t('products.description')}
+            </Text>
+            <Text style={[styles.description, { color: colors.textSecondary }]}>
+              {product.description}
+            </Text>
+          </View>
+
+          <View style={[styles.section, { borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t('products.features')}
+            </Text>
+            {product.features.map((feature, index) => (
+              <View key={index} style={styles.featureItem}>
+                <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+                <Text style={[styles.featureText, { color: colors.textSecondary }]}>
+                  {feature}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={[styles.section, { borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t('products.seller')}
+            </Text>
+            <View style={styles.sellerInfo}>
+              <View style={styles.sellerDetails}>
+                <Text style={[styles.sellerName, { color: colors.text }]}>
+                  {product.seller.name}
+                </Text>
+                <View style={styles.sellerMeta}>
+                  <View style={styles.ratingContainer}>
+                    <Ionicons name="star" size={16} color={colors.warning} />
+                    <Text style={[styles.rating, { color: colors.textSecondary }]}>
+                      {product.seller.rating}
+                    </Text>
+                  </View>
+                  {product.seller.verified && (
+                    <View style={styles.verifiedContainer}>
+                      <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+                      <Text style={[styles.verifiedText, { color: colors.success }]}>
+                        {t('products.verified')}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            </View>
+          </View>
+
+          <View style={[styles.section, { borderTopColor: colors.border }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t('products.contactInfo')}
+            </Text>
+            <View style={styles.contactButtons}>
+              {product.contactInfo.phone && (
+                <TouchableOpacity
+                  style={[styles.contactButton, { backgroundColor: colors.success }]}
+                  onPress={() => handleContact('phone', product.contactInfo.phone!)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="call" size={20} color={colors.background} />
+                  <Text style={[styles.contactButtonText, { color: colors.background }]}>
+                    {t('screens.adDetails.call')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {product.contactInfo.whatsapp && (
+                <TouchableOpacity
+                  style={[styles.contactButton, { backgroundColor: colors.success }]}
+                  onPress={() => handleContact('whatsapp', product.contactInfo.whatsapp!)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="logo-whatsapp" size={20} color={colors.background} />
+                  <Text style={[styles.contactButtonText, { color: colors.background }]}>
+                    WhatsApp
+                  </Text>
+                </TouchableOpacity>
+              )}
+              {product.contactInfo.email && (
+                <TouchableOpacity
+                  style={[styles.contactButton, { backgroundColor: colors.primary }]}
+                  onPress={() => handleContact('email', product.contactInfo.email!)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="mail" size={20} color={colors.background} />
+                  <Text style={[styles.contactButtonText, { color: colors.background }]}>
+                    {t('screens.adDetails.email')}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -98,74 +354,219 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '600',
+    flex: 1,
+    marginHorizontal: 16,
   },
-  closeButton: {
+  backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
-  },
-  adIconContainer: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+  favoriteButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
-    marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 40,
+  },
+  imageSection: {
+    position: 'relative',
+  },
+  mainImage: {
+    width: screenWidth,
+    height: 300,
+  },
+  featuredBadge: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  featuredText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  promotedBadge: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  promotedText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  thumbnailContainer: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  thumbnail: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+    borderWidth: 2,
+    overflow: 'hidden',
+  },
+  thumbnailImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  content: {
+    margin: 16,
+    borderRadius: 16,
+    padding: 20,
+  },
+  titleSection: {
+    marginBottom: 20,
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 24,
-    textAlign: 'center',
-    alignSelf: 'center',
+    fontWeight: '700',
+    marginBottom: 12,
+    lineHeight: 30,
   },
-  adIdContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 40,
-    minWidth: 200,
-    alignSelf: 'center',
+  price: {
+    fontSize: 28,
+    fontWeight: '800',
+  },
+  metaSection: {
+    borderTopWidth: 1,
+    paddingTop: 20,
+    marginBottom: 20,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  metaText: {
+    fontSize: 16,
+    marginLeft: 8,
+  },
+  section: {
+    borderTopWidth: 1,
+    paddingTop: 20,
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginBottom: 16,
+  },
+  conditionBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  conditionText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  description: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  featureItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  featureText: {
+    fontSize: 16,
+    marginLeft: 12,
+    flex: 1,
+  },
+  sellerInfo: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
-  adIdLabel: {
-    fontSize: 14,
-    marginBottom: 8,
-    textAlign: 'center',
+  sellerDetails: {
+    flex: 1,
   },
-  adIdValue: {
+  sellerName: {
     fontSize: 18,
     fontWeight: '600',
-    textAlign: 'center',
+    marginBottom: 8,
   },
-  infoContainer: {
-    padding: 15,
-    borderRadius: 8,
+  sellerMeta: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
-    minWidth: 200,
-    alignSelf: 'center',
+    gap: 16,
   },
-  infoText: {
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  rating: {
     fontSize: 14,
-    marginBottom: 5,
+    marginLeft: 4,
+  },
+  verifiedContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  verifiedText: {
+    fontSize: 14,
+    marginLeft: 4,
+    fontWeight: '600',
+  },
+  contactButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  contactButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    minWidth: 120,
+    justifyContent: 'center',
+  },
+  contactButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  errorText: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginTop: 16,
+    marginBottom: 24,
     textAlign: 'center',
+  },
+  backButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 

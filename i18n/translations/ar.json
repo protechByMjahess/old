@@ -116,12 +116,30 @@
     },
     "search": {
       "title": "مرحباً من شاشة البحث!",
-      "backButton": "العودة إلى الرئيسية"
+      "backButton": "العودة إلى الرئيسية",
+      "searchPlaceholder": "ابحث في الإعلانات والأسعار والمواقع...",
+      "allCategories": "جميع الفئات",
+      "allLocations": "جميع المواقع",
+      "allConditions": "جميع الحالات",
+      "minPrice": "السعر الأدنى",
+      "maxPrice": "السعر الأقصى",
+      "priceLowToHigh": "السعر: من الأقل إلى الأعلى",
+      "priceHighToLow": "السعر: من الأعلى إلى الأقل",
+      "newestFirst": "الأحدث أولاً",
+      "oldestFirst": "الأقدم أولاً",
+      "clearFilters": "مسح الفلاتر",
+      "startSearching": "ابدأ البحث",
+      "searchDescription": "استخدم شريط البحث والفلاتر أعلاه للعثور على ما تبحث عنه",
+      "noResults": "لم يتم العثور على نتائج",
+      "tryDifferentFilters": "حاول تعديل معايير البحث أو الفلاتر"
     },
     "adDetails": {
       "title": "مرحباً من شاشة تفاصيل الإعلان!",
       "adIdLabel": "معرف الإعلان",
-      "backButton": "العودة إلى الرئيسية"
+      "backButton": "العودة إلى الرئيسية",
+      "productNotFound": "المنتج غير موجود",
+      "call": "اتصال",
+      "email": "بريد إلكتروني"
     },
     "settings": {
       "title": "مرحباً من شاشة الإعدادات!",

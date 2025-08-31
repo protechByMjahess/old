@@ -116,12 +116,30 @@
     },
     "search": {
       "title": "Hello from SearchScreen!",
-      "backButton": "Go Back to Home"
+      "backButton": "Go Back to Home",
+      "searchPlaceholder": "Search ads, prices, locations...",
+      "allCategories": "All Categories",
+      "allLocations": "All Locations",
+      "allConditions": "All Conditions",
+      "minPrice": "Min Price",
+      "maxPrice": "Max Price",
+      "priceLowToHigh": "Price: Low to High",
+      "priceHighToLow": "Price: High to Low",
+      "newestFirst": "Newest First",
+      "oldestFirst": "Oldest First",
+      "clearFilters": "Clear Filters",
+      "startSearching": "Start Searching",
+      "searchDescription": "Use the search bar and filters above to find what you're looking for",
+      "noResults": "No Results Found",
+      "tryDifferentFilters": "Try adjusting your search criteria or filters"
     },
     "adDetails": {
       "title": "Hello from AdDetailsScreen!",
       "adIdLabel": "Ad ID",
-      "backButton": "Go Back to Home"
+      "backButton": "Go Back to Home",
+      "productNotFound": "Product not found",
+      "call": "Call",
+      "email": "Email"
     },
     "settings": {
       "title": "Hello from SettingsScreen!",
