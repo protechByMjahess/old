@@ -33,37 +33,58 @@ const HomeScreen = () => {
   // Simulate realistic API call with proper timing and error handling
   const simulateApiCall = useCallback(async (operation: 'initial' | 'refresh' | 'section') => {
     try {
-      // Simulate network latency (realistic range: 600ms - 1800ms for home screen)
-      const minDelay = 600;
-      const maxDelay = 1800;
+      // Simulate network latency with more realistic variance based on operation
+      let minDelay, maxDelay;
+      if (operation === 'refresh') {
+        // Refresh operations are typically faster due to caching
+        minDelay = 400;
+        maxDelay = 1200;
+      } else if (operation === 'section') {
+        // Section loading is fastest
+        minDelay = 300;
+        maxDelay = 800;
+      } else {
+        // Initial load takes longer
+        minDelay = 800;
+        maxDelay = 2200;
+      }
       const delay = Math.random() * (maxDelay - minDelay) + minDelay;
       
-      // Simulate occasional network issues (3% chance - lower than search)
-      if (Math.random() < 0.03) {
+      // Simulate occasional network issues (2% chance for home screen - more stable)
+      if (Math.random() < 0.02) {
         throw new Error('NETWORK_ERROR');
       }
+      
+      // Simulate CDN/cache behavior (faster response 20% of the time)
+      const isCachedResponse = Math.random() < 0.2;
+      const actualDelay = isCachedResponse ? delay * 0.3 : delay;
       
       // Simulate progress updates during API call
       const progressInterval = setInterval(() => {
         setLoadingProgress(prev => {
-          const increment = Math.random() * 20 + 10; // 10-30% increments (faster than search)
-          return Math.min(prev + increment, 90); // Cap at 90% until complete
+          const increment = Math.random() * 25 + 10; // 10-35% increments (faster than search)
+          return Math.min(prev + increment, 95); // Cap at 95% until complete
         });
-      }, 100);
+      }, 80);
       
       // Simulate server processing time
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise(resolve => setTimeout(resolve, actualDelay));
       
       // Complete the progress
       setLoadingProgress(100);
       clearInterval(progressInterval);
       
-      // Simulate occasional server errors (2% chance - lower than search)
-      if (Math.random() < 0.02) {
+      // Simulate occasional server errors (1.5% chance - home is more stable)
+      if (Math.random() < 0.015) {
         throw new Error('SERVER_ERROR');
       }
       
-      return { success: true, delay };
+      // Simulate rate limiting (very rare for home screen - 0.5% chance)
+      if (Math.random() < 0.005) {
+        throw new Error('RATE_LIMIT_ERROR');
+      }
+      
+      return { success: true, delay: actualDelay, cached: isCachedResponse };
     } catch (error) {
       setLoadingProgress(0);
       throw error;
@@ -136,10 +157,19 @@ const HomeScreen = () => {
         // Simulate API call for initial load
         await simulateApiCall('initial');
         
-        // Simulate staggered loading of sections
-        setTimeout(() => setLoadedSections(prev => ({ ...prev, categories: true })), 200);
-        setTimeout(() => setLoadedSections(prev => ({ ...prev, featured: true })), 600);
-        setTimeout(() => setLoadedSections(prev => ({ ...prev, categoryProducts: true })), 1000);
+        // Simulate realistic staggered loading with more natural timing
+        const staggeredDelay = 300; // Base delay between sections
+        setTimeout(() => {
+          setLoadedSections(prev => ({ ...prev, categories: true }));
+        }, staggeredDelay);
+        
+        setTimeout(() => {
+          setLoadedSections(prev => ({ ...prev, featured: true }));
+        }, staggeredDelay * 2.5);
+        
+        setTimeout(() => {
+          setLoadedSections(prev => ({ ...prev, categoryProducts: true }));
+        }, staggeredDelay * 4);
         
       } catch (error) {
         console.error('Initial load error:', error);
@@ -327,24 +357,40 @@ const HomeScreen = () => {
 
     const isNetworkError = error === 'NETWORK_ERROR';
     const isServerError = error === 'SERVER_ERROR';
+    const isRateLimitError = error === 'RATE_LIMIT_ERROR';
+    
+    const getErrorIcon = () => {
+      if (isNetworkError) return "wifi-outline";
+      if (isRateLimitError) return "time-outline";
+      return "server-outline";
+    };
+    
+    const getErrorTitle = () => {
+      if (isNetworkError) return 'Network Error';
+      if (isRateLimitError) return 'Too Many Requests';
+      return 'Server Error';
+    };
+    
+    const getErrorSubtitle = () => {
+      if (isNetworkError) return 'Please check your internet connection and try again.';
+      if (isRateLimitError) return 'You\'ve made too many requests. Please wait a moment and try again.';
+      return 'Something went wrong on our end. Please try again.';
+    };
     
     return (
       <View style={styles.errorState}>
         <View style={[styles.errorStateIcon, { backgroundColor: colors.error }]}>
           <Ionicons 
-            name={isNetworkError ? "wifi-outline" : "server-outline"} 
+            name={getErrorIcon()} 
             size={48} 
             color={colors.background} 
           />
         </View>
         <Text style={[styles.errorStateTitle, { color: colors.text }]}>
-          {isNetworkError ? 'Network Error' : 'Server Error'}
+          {getErrorTitle()}
         </Text>
         <Text style={[styles.errorStateSubtitle, { color: colors.textSecondary }]}>
-          {isNetworkError 
-            ? 'Please check your internet connection and try again.'
-            : 'Something went wrong on our end. Please try again.'
-          }
+          {getErrorSubtitle()}
         </Text>
         <TouchableOpacity
           style={[styles.retryButton, { backgroundColor: colors.primary }]}

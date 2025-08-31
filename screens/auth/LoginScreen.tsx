@@ -35,6 +35,8 @@ const LoginScreen = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formErrors, setFormErrors] = useState<{ username?: string; password?: string }>({});
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
 
   // Use the usePromise hook for additional loading simulation
   const { execute: executePromise, loading: promiseLoading } = usePromise(1, "Promise completed");
@@ -73,26 +75,45 @@ const LoginScreen = () => {
       // Clear previous errors
       setFormErrors({});
       clearAuthError();
+      setLoadingProgress(0);
 
       // Validate form
       if (!validateForm()) {
         return;
       }
 
-      // Execute both the login and the promise hook for enhanced loading experience
-      await Promise.all([
-        login(username.trim(), password.trim()),
-        executePromise()
-      ]);
+      // Simulate progress updates during login
+      const progressInterval = setInterval(() => {
+        setLoadingProgress(prev => {
+          const increment = Math.random() * 20 + 5; // 5-25% increments
+          return Math.min(prev + increment, 85); // Cap at 85% until complete
+        });
+      }, 150);
 
-      // Show success message
-      Alert.alert(
-        t('common.success'),
-        t('auth.loginSuccess'),
-        [{ text: t('common.done'), style: 'default' }]
-      );
+      try {
+        // Execute both the login and the promise hook for enhanced loading experience
+        await Promise.all([
+          login(username.trim(), password.trim()),
+          executePromise()
+        ]);
 
-      // Navigation will be handled by useEffect when isLoggedIn changes
+        // Complete the progress
+        setLoadingProgress(100);
+        clearInterval(progressInterval);
+
+       
+       
+
+        // Reset retry count on successful login
+        setRetryCount(0);
+
+        // Navigation will be handled by useEffect when isLoggedIn changes
+      } catch (error) {
+        clearInterval(progressInterval);
+        setLoadingProgress(0);
+        setRetryCount(prev => prev + 1);
+        throw error;
+      }
     } catch (error) {
       console.error('Login error:', error);
       // Error is already handled by the auth slice
@@ -220,10 +241,39 @@ const LoginScreen = () => {
             {/* Auth Error Display */}
             {authError && (
               <View style={[styles.authErrorContainer, { backgroundColor: colors.error + '20' }]}>
-                <Ionicons name="alert-circle" size={20} color={colors.error} />
+                <Ionicons 
+                  name={
+                    authError.includes('Network') ? "wifi-outline" :
+                    authError.includes('Too many') ? "time-outline" :
+                    authError.includes('Server') ? "server-outline" :
+                    "alert-circle"
+                  } 
+                  size={20} 
+                  color={colors.error} 
+                />
                 <Text style={[styles.authErrorText, { color: colors.error }]}>
                   {authError}
                 </Text>
+                {retryCount > 0 && (
+                  <Text style={[styles.retryCountText, { color: colors.textSecondary }]}>
+                    (Attempt {retryCount + 1})
+                  </Text>
+                )}
+              </View>
+            )}
+
+            {/* Progress Bar */}
+            {isFormLoading && (
+              <View style={[styles.progressContainer, { backgroundColor: colors.surface }]}>
+                <View 
+                  style={[
+                    styles.progressBar, 
+                    { 
+                      backgroundColor: colors.primary,
+                      width: `${loadingProgress}%`
+                    }
+                  ]} 
+                />
               </View>
             )}
 
@@ -388,6 +438,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     flex: 1,
+  },
+  retryCountText: {
+    fontSize: 12,
+    fontStyle: 'italic',
+    marginLeft: 8,
+  },
+  progressContainer: {
+    height: 4,
+    borderRadius: 2,
+    marginBottom: 20,
+    overflow: 'hidden',
+  },
+  progressBar: {
+    height: '100%',
+    borderRadius: 2,
   },
   loginButton: {
     flexDirection: 'row',

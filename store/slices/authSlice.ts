@@ -16,13 +16,54 @@ const initialState: AuthState = {
   user: null,
 };
 
+// Simulate realistic authentication API call
+const simulateAuthApiCall = async (operation: 'login' | 'logout' | 'check') => {
+  // Simulate network latency with realistic variance
+  let minDelay, maxDelay;
+  if (operation === 'login') {
+    // Login takes longer due to authentication processing
+    minDelay = 1200;
+    maxDelay = 2800;
+  } else if (operation === 'logout') {
+    // Logout is faster
+    minDelay = 300;
+    maxDelay = 800;
+  } else {
+    // Auth check is fastest
+    minDelay = 200;
+    maxDelay = 600;
+  }
+  
+  const delay = Math.random() * (maxDelay - minDelay) + minDelay;
+  
+  // Simulate occasional network issues (4% chance for auth operations)
+  if (Math.random() < 0.04) {
+    throw new Error('NETWORK_ERROR');
+  }
+  
+  // Simulate server processing time
+  await new Promise(resolve => setTimeout(resolve, delay));
+  
+  // Simulate occasional server errors (2% chance - auth is critical)
+  if (Math.random() < 0.02) {
+    throw new Error('SERVER_ERROR');
+  }
+  
+  // Simulate rate limiting for login attempts (1% chance)
+  if (operation === 'login' && Math.random() < 0.01) {
+    throw new Error('RATE_LIMIT_ERROR');
+  }
+  
+  return { success: true, delay };
+};
+
 // Async thunk for login
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
   async (credentials: { username: string; password: string }, { rejectWithValue }) => {
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Simulate realistic API call
+      await simulateAuthApiCall('login');
       
       // Check credentials
       if (credentials.username === 'olx_usr1' && credentials.password === 'olx_pass') {
@@ -30,10 +71,25 @@ export const loginUser = createAsyncThunk(
           username: credentials.username,
         };
       } else {
-        throw new Error('Invalid credentials');
+        throw new Error('INVALID_CREDENTIALS');
       }
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Login failed');
+      if (error instanceof Error) {
+        // Handle different error types
+        switch (error.message) {
+          case 'NETWORK_ERROR':
+            return rejectWithValue('Network error. Please check your connection and try again.');
+          case 'SERVER_ERROR':
+            return rejectWithValue('Server error. Please try again later.');
+          case 'RATE_LIMIT_ERROR':
+            return rejectWithValue('Too many login attempts. Please wait a moment and try again.');
+          case 'INVALID_CREDENTIALS':
+            return rejectWithValue('Invalid username or password. Please try again.');
+          default:
+            return rejectWithValue(error.message);
+        }
+      }
+      return rejectWithValue('Login failed. Please try again.');
     }
   }
 );
@@ -43,11 +99,21 @@ export const logoutUser = createAsyncThunk(
   'auth/logoutUser',
   async (_, { rejectWithValue }) => {
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Simulate realistic API call
+      await simulateAuthApiCall('logout');
       return true;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Logout failed');
+      if (error instanceof Error) {
+        switch (error.message) {
+          case 'NETWORK_ERROR':
+            return rejectWithValue('Network error during logout. Please try again.');
+          case 'SERVER_ERROR':
+            return rejectWithValue('Server error during logout. Please try again.');
+          default:
+            return rejectWithValue(error.message);
+        }
+      }
+      return rejectWithValue('Logout failed. Please try again.');
     }
   }
 );
@@ -58,10 +124,20 @@ export const checkAuthStatus = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       // Simulate checking stored auth status
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await simulateAuthApiCall('check');
       return true;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Auth check failed');
+      if (error instanceof Error) {
+        switch (error.message) {
+          case 'NETWORK_ERROR':
+            return rejectWithValue('Network error during auth check.');
+          case 'SERVER_ERROR':
+            return rejectWithValue('Server error during auth check.');
+          default:
+            return rejectWithValue(error.message);
+        }
+      }
+      return rejectWithValue('Auth check failed.');
     }
   }
 );
