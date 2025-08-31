@@ -144,5 +144,186 @@
     "connectionLost": "Connection lost",
     "reconnecting": "Reconnecting...",
     "lastUpdated": "Last updated"
+  },
+  "locations": {
+    "beirut": "Beirut",
+    "tripoli": "Tripoli",
+    "saida": "Saida",
+    "tyre": "Tyre",
+    "baalbek": "Baalbek"
+  },
+  "categories": {
+    "mobilePhones": "Mobile Phones",
+    "cars": "Cars for Sale",
+    "apartments": "Apartments",
+    "mobilePhonesDescription": "Latest smartphones and mobile devices",
+    "carsDescription": "Quality cars and vehicles",
+    "apartmentsDescription": "Apartments and real estate",
+    "viewAll": "View All",
+    "productCount": "{{count}} products"
+  },
+  "sellers": {
+    "techStoreLebanon": "TechStore Lebanon",
+    "mobileWorld": "Mobile World",
+    "digitalHub": "Digital Hub",
+    "techZone": "Tech Zone",
+    "mobileExpress": "Mobile Express",
+    "bmwLebanon": "BMW Lebanon",
+    "mercedesPremium": "Mercedes Premium",
+    "audiCenter": "Audi Center",
+    "toyotaLebanon": "Toyota Lebanon",
+    "hondaMotors": "Honda Motors",
+    "beirutRealEstate": "Beirut Real Estate",
+    "tripoliProperties": "Tripoli Properties",
+    "saidaCoastalRealty": "Saida Coastal Realty",
+    "tyreUrbanLiving": "Tyre Urban Living",
+    "baalbekHeritageProperties": "Baalbek Heritage Properties"
+  },
+  "products": {
+    "price": "Price",
+    "location": "Location",
+    "condition": "Condition",
+    "postedDate": "Posted Date",
+    "seller": "Seller",
+    "features": "Features",
+    "contactInfo": "Contact Info",
+    "views": "Views",
+    "favorites": "Favorites",
+    "new": "New",
+    "used": "Used",
+    "refurbished": "Refurbished",
+    "verified": "Verified",
+    "featured": "Featured",
+    "promoted": "Promoted",
+    "iphone15Pro": {
+      "title": "iPhone 15 Pro - 256GB - Natural Titanium",
+      "description": "Brand new iPhone 15 Pro in perfect condition. Latest model with advanced features."
+    },
+    "samsungS24Ultra": {
+      "title": "Samsung Galaxy S24 Ultra - 512GB - Phantom Black",
+      "description": "Premium Samsung flagship with S Pen, excellent condition."
+    },
+    "pixel8Pro": {
+      "title": "Google Pixel 8 Pro - 256GB - Obsidian",
+      "description": "Google Pixel 8 Pro with amazing camera capabilities."
+    },
+    "oneplus12": {
+      "title": "OnePlus 12 - 128GB - Silk Black",
+      "description": "OnePlus 12 with Hasselblad camera system."
+    },
+    "xiaomi14Pro": {
+      "title": "Xiaomi 14 Pro - 256GB - Classic Black",
+      "description": "Xiaomi 14 Pro with Leica optics and fast performance."
+    },
+    "bmwX52023": {
+      "title": "BMW X5 2023 - xDrive40i - Alpine White",
+      "description": "Luxury BMW X5 in pristine condition, fully loaded with premium features."
+    },
+    "mercedesC200": {
+      "title": "Mercedes-Benz C200 2022 - AMG Line - Obsidian Black",
+      "description": "Elegant Mercedes C-Class with AMG styling package."
+    },
+    "audiA42021": {
+      "title": "Audi A4 2021 - 2.0 TFSI - Glacier White",
+      "description": "Sporty Audi A4 with quattro all-wheel drive system."
+    },
+    "toyotaCamry2023": {
+      "title": "Toyota Camry 2023 - Hybrid LE - Celestial Blue",
+      "description": "Fuel-efficient Toyota Camry Hybrid with advanced safety features."
+    },
+    "hondaCrv2022": {
+      "title": "Honda CR-V 2022 - EX-L - Platinum White",
+      "description": "Spacious Honda CR-V with premium interior and excellent reliability."
+    },
+    "beirutLuxuryApartment": {
+      "title": "Luxury 3BR Apartment - Downtown Beirut - Sea View",
+      "description": "Stunning luxury apartment in the heart of Beirut with panoramic sea views."
+    },
+    "tripoliFamilyApartment": {
+      "title": "Family 4BR Apartment - Tripoli Center - Garden",
+      "description": "Spacious family apartment with private garden in central Tripoli."
+    },
+    "saidaBeachApartment": {
+      "title": "Beachfront 2BR Apartment - Saida - Direct Sea Access",
+      "description": "Beautiful beachfront apartment with direct access to the Mediterranean Sea."
+    },
+    "tyreModernApartment": {
+      "title": "Modern 1BR Studio - Tyre - City Center",
+      "description": "Contemporary studio apartment perfect for young professionals in Tyre city center."
+    },
+    "baalbekHistoricApartment": {
+      "title": "Historic 2BR Apartment - Baalbek - Heritage Area",
+      "description": "Charming historic apartment in the heart of Baalbek's heritage district."
+    },
+    "features": {
+      "storage256GB": "256GB Storage",
+      "storage512GB": "512GB Storage",
+      "storage128GB": "128GB Storage",
+      "naturalTitanium": "Natural Titanium",
+      "a17ProChip": "A17 Pro Chip",
+      "camera48MP": "48MP Camera",
+      "5GReady": "5G Ready",
+      "sPenIncluded": "S Pen Included",
+      "camera200MP": "200MP Camera",
+      "battery5000mAh": "5000mAh Battery",
+      "5G": "5G",
+      "aiCamera": "AI Camera",
+      "googleAssistant": "Google Assistant",
+      "fastCharging": "Fast Charging",
+      "waterResistant": "Water Resistant",
+      "hasselbladCamera": "Hasselblad Camera",
+      "charging100W": "100W Charging",
+      "display120Hz": "120Hz Display",
+      "leicaOptics": "Leica Optics",
+      "snapdragon8Gen3": "Snapdragon 8 Gen 3",
+      "charging67W": "67W Charging",
+      "engine3L": "3.0L Turbo",
+      "awd": "AWD",
+      "leatherInterior": "Leather Interior",
+      "panoramicRoof": "Panoramic Roof",
+      "premiumSound": "Premium Sound",
+      "engine2L": "2.0L Turbo",
+      "amgStyling": "AMG Styling",
+      "mbuxSystem": "MBUX System",
+      "ledHeadlights": "LED Headlights",
+      "keylessGo": "Keyless Go",
+      "quattroAwd": "Quattro AWD",
+      "virtualCockpit": "Virtual Cockpit",
+      "mmiNavigation": "MMI Navigation",
+      "sportSeats": "Sport Seats",
+      "engine2.5L": "2.5L Hybrid",
+      "toyotaSafetySense": "Toyota Safety Sense",
+      "appleCarPlay": "Apple CarPlay",
+      "blindSpotMonitor": "Blind Spot Monitor",
+      "laneDeparture": "Lane Departure",
+      "engine1.5L": "1.5L Turbo",
+      "hondaSensing": "Honda Sensing",
+      "powerTailgate": "Power Tailgate",
+      "dualZoneAC": "Dual Zone AC",
+      "leatherSeats": "Leather Seats",
+      "bedrooms3": "3 Bedrooms",
+      "bathrooms2": "2 Bathrooms",
+      "seaView": "Sea View",
+      "balcony": "Balcony",
+      "parking": "Parking",
+      "elevator": "Elevator",
+      "bedrooms4": "4 Bedrooms",
+      "bathrooms3": "3 Bathrooms",
+      "privateGarden": "Private Garden",
+      "parking2": "2 Parking Spaces",
+      "storageRoom": "Storage Room",
+      "bedrooms2": "2 Bedrooms",
+      "beachfront": "Beachfront",
+      "terrace": "Terrace",
+      "securitySystem": "Security System",
+      "poolAccess": "Pool Access",
+      "bedrooms1": "1 Bedroom",
+      "bathrooms1": "1 Bathroom",
+      "openKitchen": "Open Kitchen",
+      "undergroundParking": "Underground Parking",
+      "historicBuilding": "Historic Building",
+      "courtyard": "Courtyard",
+      "traditionalArchitecture": "Traditional Architecture"
+    }
   }
 }

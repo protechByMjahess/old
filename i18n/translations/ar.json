@@ -144,5 +144,186 @@
     "connectionLost": "انقطع الاتصال",
     "reconnecting": "إعادة الاتصال...",
     "lastUpdated": "آخر تحديث"
+  },
+  "locations": {
+    "beirut": "بيروت",
+    "tripoli": "طرابلس",
+    "saida": "صيدا",
+    "tyre": "صور",
+    "baalbek": "بعلبك"
+  },
+  "categories": {
+    "mobilePhones": "الهواتف المحمولة",
+    "cars": "سيارات للبيع",
+    "apartments": "شقق",
+    "mobilePhonesDescription": "أحدث الهواتف الذكية والأجهزة المحمولة",
+    "carsDescription": "سيارات ومركبات عالية الجودة",
+    "apartmentsDescription": "شقق وعقارات",
+    "viewAll": "عرض الكل",
+    "productCount": "{{count}} منتج"
+  },
+  "sellers": {
+    "techStoreLebanon": "متجر التكنولوجيا لبنان",
+    "mobileWorld": "عالم الموبايل",
+    "digitalHub": "المركز الرقمي",
+    "techZone": "منطقة التكنولوجيا",
+    "mobileExpress": "موبايل إكسبريس",
+    "bmwLebanon": "بي إم دبليو لبنان",
+    "mercedesPremium": "مرسيدس بريميوم",
+    "audiCenter": "مركز أودي",
+    "toyotaLebanon": "تويوتا لبنان",
+    "hondaMotors": "هوندا موتورز",
+    "beirutRealEstate": "العقارات البيروتية",
+    "tripoliProperties": "عقارات طرابلس",
+    "saidaCoastalRealty": "العقارات الساحلية الصيداوية",
+    "tyreUrbanLiving": "العيش الحضري في صور",
+    "baalbekHeritageProperties": "عقارات بعلبك التراثية"
+  },
+  "products": {
+    "price": "السعر",
+    "location": "الموقع",
+    "condition": "الحالة",
+    "postedDate": "تاريخ النشر",
+    "seller": "البائع",
+    "features": "المميزات",
+    "contactInfo": "معلومات الاتصال",
+    "views": "مشاهدات",
+    "favorites": "مفضلة",
+    "new": "جديد",
+    "used": "مستعمل",
+    "refurbished": "مجدول",
+    "verified": "موثق",
+    "featured": "مميز",
+    "promoted": "مدعوم",
+    "iphone15Pro": {
+      "title": "آيفون 15 برو - 256 جيجابايت - تيتانيوم طبيعي",
+      "description": "آيفون 15 برو جديد تماماً بحالة مثالية. أحدث موديل مع ميزات متقدمة."
+    },
+    "samsungS24Ultra": {
+      "title": "سامسونج جالكسي إس 24 ألترا - 512 جيجابايت - أسود فانتوم",
+      "description": "سامسونج راقي مع قلم S، بحالة ممتازة."
+    },
+    "pixel8Pro": {
+      "title": "جوجل بكسل 8 برو - 256 جيجابايت - أوبسيديان",
+      "description": "جوجل بكسل 8 برو مع قدرات كاميرا مذهلة."
+    },
+    "oneplus12": {
+      "title": "وان بلس 12 - 128 جيجابايت - أسود حريري",
+      "description": "وان بلس 12 مع نظام كاميرا هاسلبلاد."
+    },
+    "xiaomi14Pro": {
+      "title": "شاومي 14 برو - 256 جيجابايت - أسود كلاسيكي",
+      "description": "شاومي 14 برو مع بصريات لايكا وأداء سريع."
+    },
+    "bmwX52023": {
+      "title": "بي إم دبليو إكس 5 2023 - إكس درايف 40 آي - أبيض ألبين",
+      "description": "بي إم دبليو إكس 5 فاخر بحالة مثالية، محمل بالكامل مع ميزات راقية."
+    },
+    "mercedesC200": {
+      "title": "مرسيدس-بنز سي 200 2022 - خط إيه إم جي - أسود أوبسيديان",
+      "description": "مرسيدس سي كلاس أنيق مع حزمة تصميم إيه إم جي."
+    },
+    "audiA42021": {
+      "title": "أودي إيه 4 2021 - 2.0 تي إف إس آي - أبيض جليشي",
+      "description": "أودي إيه 4 رياضي مع نظام كواترو للدفع الرباعي."
+    },
+    "toyotaCamry2023": {
+      "title": "تويوتا كامري 2023 - هجين إل إي - أزرق سماوي",
+      "description": "تويوتا كامري هجين موفرة للوقود مع ميزات أمان متقدمة."
+    },
+    "hondaCrv2022": {
+      "title": "هوندا سي آر في 2022 - إي إكس إل - أبيض بلاتيني",
+      "description": "هوندا سي آر في واسعة مع داخلية راقية وموثوقية ممتازة."
+    },
+    "beirutLuxuryApartment": {
+      "title": "شقة فاخرة 3 غرف نوم - وسط بيروت - إطلالة بحرية",
+      "description": "شقة فاخرة مذهلة في قلب بيروت مع إطلالة بحرية بانورامية."
+    },
+    "tripoliFamilyApartment": {
+      "title": "شقة عائلية 4 غرف نوم - وسط طرابلس - حديقة",
+      "description": "شقة عائلية واسعة مع حديقة خاصة في وسط طرابلس."
+    },
+    "saidaBeachApartment": {
+      "title": "شقة شاطئية 2 غرف نوم - صيدا - وصول مباشر للبحر",
+      "description": "شقة شاطئية جميلة مع وصول مباشر للبحر الأبيض المتوسط."
+    },
+    "tyreModernApartment": {
+      "title": "استوديو حديث غرفة نوم واحدة - صور - وسط المدينة",
+      "description": "استوديو معاصر مثالي للشباب المحترفين في وسط مدينة صور."
+    },
+    "baalbekHistoricApartment": {
+      "title": "شقة تاريخية 2 غرف نوم - بعلبك - منطقة تراثية",
+      "description": "شقة تاريخية ساحرة في قلب منطقة بعلبك التراثية."
+    },
+    "features": {
+      "storage256GB": "256 جيجابايت تخزين",
+      "storage512GB": "512 جيجابايت تخزين",
+      "storage128GB": "128 جيجابايت تخزين",
+      "naturalTitanium": "تيتانيوم طبيعي",
+      "a17ProChip": "شريحة A17 برو",
+      "camera48MP": "كاميرا 48 ميجابكسل",
+      "5GReady": "جاهز للجيل الخامس",
+      "sPenIncluded": "قلم S مرفق",
+      "camera200MP": "كاميرا 200 ميجابكسل",
+      "battery5000mAh": "بطارية 5000 مللي أمبير",
+      "5G": "جيل خامس",
+      "aiCamera": "كاميرا ذكية",
+      "googleAssistant": "مساعد جوجل",
+      "fastCharging": "شحن سريع",
+      "waterResistant": "مقاوم للماء",
+      "hasselbladCamera": "كاميرا هاسلبلاد",
+      "charging100W": "شحن 100 واط",
+      "display120Hz": "شاشة 120 هرتز",
+      "leicaOptics": "بصريات لايكا",
+      "snapdragon8Gen3": "سنابدراغون 8 جين 3",
+      "charging67W": "شحن 67 واط",
+      "engine3L": "3.0 لتر توربو",
+      "awd": "دفع رباعي",
+      "leatherInterior": "مقاعد جلدية",
+      "panoramicRoof": "سقف بانورامي",
+      "premiumSound": "صوت راقي",
+      "engine2L": "2.0 لتر توربو",
+      "amgStyling": "تصميم إيه إم جي",
+      "mbuxSystem": "نظام إم بي يو إكس",
+      "ledHeadlights": "أضواء إل إي دي",
+      "keylessGo": "مفتاح بدون تلامس",
+      "quattroAwd": "كواترو دفع رباعي",
+      "virtualCockpit": "لوحة أجهزة افتراضية",
+      "mmiNavigation": "ملاحة إم إم آي",
+      "sportSeats": "مقاعد رياضية",
+      "engine2.5L": "2.5 لتر هجين",
+      "toyotaSafetySense": "تويوتا سيفتي سينس",
+      "appleCarPlay": "أبل كار بلاي",
+      "blindSpotMonitor": "مراقب النقطة العمياء",
+      "laneDeparture": "مغادرة المسار",
+      "engine1.5L": "1.5 لتر توربو",
+      "hondaSensing": "هوندا سينسينج",
+      "powerTailgate": "باب خلفي كهربائي",
+      "dualZoneAC": "تكييف ثنائي المنطقة",
+      "leatherSeats": "مقاعد جلدية",
+      "bedrooms3": "3 غرف نوم",
+      "bathrooms2": "2 حمامات",
+      "seaView": "إطلالة بحرية",
+      "balcony": "شرفة",
+      "parking": "موقف سيارات",
+      "elevator": "مصعد",
+      "bedrooms4": "4 غرف نوم",
+      "bathrooms3": "3 حمامات",
+      "privateGarden": "حديقة خاصة",
+      "parking2": "موقفا سيارات",
+      "storageRoom": "غرفة تخزين",
+      "bedrooms2": "2 غرف نوم",
+      "beachfront": "شاطئية",
+      "terrace": "تراس",
+      "securitySystem": "نظام أمان",
+      "poolAccess": "وصول للمسبح",
+      "bedrooms1": "غرفة نوم واحدة",
+      "bathrooms1": "حمام واحد",
+      "openKitchen": "مطبخ مفتوح",
+      "undergroundParking": "موقف سيارات تحت الأرض",
+      "historicBuilding": "مبنى تاريخي",
+      "courtyard": "فناء",
+      "traditionalArchitecture": "عمارة تقليدية"
+    }
   }
 }
