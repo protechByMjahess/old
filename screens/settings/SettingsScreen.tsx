@@ -5,6 +5,7 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { SettingsTabParamList } from '../../navigation/types';
 import { useTheme } from '../../store/hooks/useTheme';
 import { useTranslation } from '../../store/hooks/useTranslation';
+import { useAuth } from '../../store/hooks/useAuth';
 import { Ionicons } from '@expo/vector-icons';
 
 type SettingsScreenNavigationProp = StackNavigationProp<SettingsTabParamList, 'SettingsScreen'>;
@@ -13,6 +14,7 @@ const SettingsScreen = () => {
   const navigation = useNavigation<SettingsScreenNavigationProp>();
   const { colors, isDarkMode, toggleTheme, setTheme } = useTheme();
   const { t, currentLanguage, isRTL, changeLanguage } = useTranslation();
+  const { logout } = useAuth();
   const [isChangingLanguage, setIsChangingLanguage] = useState(false);
 
   const handleGoBack = () => {
@@ -23,7 +25,7 @@ const SettingsScreen = () => {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     try {
       Alert.alert(
         t('common.logout'),
@@ -36,13 +38,23 @@ const SettingsScreen = () => {
           {
             text: t('common.logout'),
             style: 'destructive',
-            onPress: () => {
-              navigation.dispatch(
-                CommonActions.reset({
-                  index: 0,
-                  routes: [{ name: 'AuthStack' as any }],
-                })
-              );
+            onPress: async () => {
+              try {
+                await logout();
+                navigation.dispatch(
+                  CommonActions.reset({
+                    index: 0,
+                    routes: [{ name: 'AuthStack' as any }],
+                  })
+                );
+              } catch (error) {
+                console.error('Logout error:', error);
+                Alert.alert(
+                  t('common.error'),
+                  t('errors.unknownError'),
+                  [{ text: t('common.done'), style: 'default' }]
+                );
+              }
             },
           },
         ]

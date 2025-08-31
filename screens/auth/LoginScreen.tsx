@@ -1,10 +1,25 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { 
+  View, 
+  Text, 
+  TextInput, 
+  TouchableOpacity, 
+  StyleSheet, 
+  SafeAreaView, 
+  StatusBar, 
+  Alert,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../../navigation/types';
 import { useTheme } from '../../store/hooks/useTheme';
 import { useTranslation } from '../../store/hooks/useTranslation';
+import { useAuth } from '../../store/hooks/useAuth';
+import { usePromise } from '../../hooks/usePromise';
 import { Ionicons } from '@expo/vector-icons';
 
 type LoginScreenNavigationProp = StackNavigationProp<RootStackParamList, 'BottomTabNavigator'>;
@@ -13,15 +28,78 @@ const LoginScreen = () => {
   const navigation = useNavigation<LoginScreenNavigationProp>();
   const { colors, isDarkMode, toggleTheme } = useTheme();
   const { t, currentLanguage, isRTL } = useTranslation();
+  const { login, isLoggedIn, error: authError, clearAuthError } = useAuth();
+  
+  // Form state
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [formErrors, setFormErrors] = useState<{ username?: string; password?: string }>({});
 
-  const handleNavigateToMain = () => {
-    try {
+  // Use the usePromise hook for additional loading simulation
+  const { execute: executePromise, loading: promiseLoading } = usePromise(1, "Promise completed");
+
+  // Check if user is already logged in
+  useEffect(() => {
+    if (isLoggedIn) {
       navigation.navigate('BottomTabNavigator');
+    }
+  }, [isLoggedIn, navigation]);
+
+  // Clear auth error when component mounts
+  useEffect(() => {
+    clearAuthError();
+  }, [clearAuthError]);
+
+  // Validate form
+  const validateForm = (): boolean => {
+    const errors: { username?: string; password?: string } = {};
+
+    if (!username.trim()) {
+      errors.username = t('validation.usernameRequired');
+    }
+
+    if (!password.trim()) {
+      errors.password = t('validation.passwordRequired');
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Handle login
+  const handleLogin = async () => {
+    try {
+      // Clear previous errors
+      setFormErrors({});
+      clearAuthError();
+
+      // Validate form
+      if (!validateForm()) {
+        return;
+      }
+
+      // Execute both the login and the promise hook for enhanced loading experience
+      await Promise.all([
+        login(username.trim(), password.trim()),
+        executePromise()
+      ]);
+
+      // Show success message
+      Alert.alert(
+        t('common.success'),
+        t('auth.loginSuccess'),
+        [{ text: t('common.done'), style: 'default' }]
+      );
+
+      // Navigation will be handled by useEffect when isLoggedIn changes
     } catch (error) {
-      console.error('Navigation error:', error);
+      console.error('Login error:', error);
+      // Error is already handled by the auth slice
     }
   };
 
+  // Handle theme toggle
   const handleThemeToggle = () => {
     try {
       toggleTheme();
@@ -30,53 +108,188 @@ const LoginScreen = () => {
     }
   };
 
+  // Check if form is loading
+  const isFormLoading = promiseLoading;
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.content, { alignItems: isRTL ? 'flex-end' : 'flex-start' }]}>
-        <Text style={[styles.helloText, { color: colors.text }]}>
-          {t('screens.login.title')}
-        </Text>
-        
-        <TouchableOpacity
-          style={[styles.navigationButton, { backgroundColor: colors.primary }]}
-          onPress={handleNavigateToMain}
-          activeOpacity={0.8}
+      <StatusBar 
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
+      
+      <KeyboardAvoidingView 
+        style={styles.keyboardAvoidingView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          <Text style={[styles.buttonText, { color: colors.background }]}>
-            {t('screens.login.navigateButton')}
-          </Text>
-        </TouchableOpacity>
+          {/* Header Section */}
+          <View style={styles.headerSection}>
+            <View style={[styles.logoContainer, { backgroundColor: colors.primary }]}>
+              <Ionicons name="business" size={48} color={colors.background} />
+            </View>
+            
+            <Text style={[styles.title, { color: colors.text }]}>
+              {t('auth.loginTitle')}
+            </Text>
+            
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              {t('auth.loginSubtitle')}
+            </Text>
+          </View>
 
-        {/* Theme Toggle Button */}
-        <TouchableOpacity
-          style={[styles.themeButton, { backgroundColor: colors.secondary }]}
-          onPress={handleThemeToggle}
-          activeOpacity={0.8}
-        >
-          <Ionicons 
-            name={isDarkMode ? "sunny" : "moon"} 
-            size={20} 
-            color={colors.background} 
-            style={styles.themeIcon}
-          />
-          <Text style={[styles.buttonText, { color: colors.background }]}>
-            {t('theme.toggleTheme')}
-          </Text>
-        </TouchableOpacity>
+          {/* Login Form */}
+          <View style={[styles.formContainer, { backgroundColor: colors.surface }]}>
+            {/* Username Input */}
+            <View style={styles.inputContainer}>
+              <View style={[styles.inputIconContainer, { backgroundColor: colors.primary }]}>
+                <Ionicons name="person" size={20} color={colors.background} />
+              </View>
+              
+              <TextInput
+                style={[
+                  styles.textInput,
+                  { 
+                    color: colors.text,
+                    borderColor: formErrors.username ? colors.error : colors.border
+                  }
+                ]}
+                placeholder={t('auth.usernamePlaceholder')}
+                placeholderTextColor={colors.textSecondary}
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isFormLoading}
+              />
+            </View>
+            
+            {formErrors.username && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {formErrors.username}
+              </Text>
+            )}
 
-        {/* Language and Theme Info */}
-        <View style={[styles.infoContainer, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.infoText, { color: colors.text }]}>
-            {t('common.language')}: {currentLanguage.toUpperCase()}
-          </Text>
-          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-            {t('common.direction')}: {isRTL ? 'RTL' : 'LTR'}
-          </Text>
-          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-            {t('theme.currentTheme')}: {t(`theme.${isDarkMode ? 'dark' : 'light'}`)}
-          </Text>
-        </View>
-      </View>
+            {/* Password Input */}
+            <View style={styles.inputContainer}>
+              <View style={[styles.inputIconContainer, { backgroundColor: colors.primary }]}>
+                <Ionicons name="lock-closed" size={20} color={colors.background} />
+              </View>
+              
+              <TextInput
+                style={[
+                  styles.textInput,
+                  { 
+                    color: colors.text,
+                    borderColor: formErrors.password ? colors.error : colors.border
+                  }
+                ]}
+                placeholder={t('auth.passwordPlaceholder')}
+                placeholderTextColor={colors.textSecondary}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isFormLoading}
+              />
+              
+              <TouchableOpacity
+                style={styles.passwordToggle}
+                onPress={() => setShowPassword(!showPassword)}
+                disabled={isFormLoading}
+              >
+                <Ionicons 
+                  name={showPassword ? "eye-off" : "eye"} 
+                  size={20} 
+                  color={colors.textSecondary} 
+                />
+              </TouchableOpacity>
+            </View>
+            
+            {formErrors.password && (
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {formErrors.password}
+              </Text>
+            )}
+
+            {/* Auth Error Display */}
+            {authError && (
+              <View style={[styles.authErrorContainer, { backgroundColor: colors.error + '20' }]}>
+                <Ionicons name="alert-circle" size={20} color={colors.error} />
+                <Text style={[styles.authErrorText, { color: colors.error }]}>
+                  {authError}
+                </Text>
+              </View>
+            )}
+
+            {/* Login Button */}
+            <TouchableOpacity
+              style={[
+                styles.loginButton,
+                { 
+                  backgroundColor: isFormLoading ? colors.textSecondary : colors.primary,
+                  opacity: isFormLoading ? 0.7 : 1
+                }
+              ]}
+              onPress={handleLogin}
+              disabled={isFormLoading}
+              activeOpacity={0.8}
+            >
+              {isFormLoading ? (
+                <ActivityIndicator color={colors.background} size="small" />
+              ) : (
+                <Ionicons name="log-in" size={20} color={colors.background} />
+              )}
+              
+              <Text style={[styles.loginButtonText, { color: colors.background }]}>
+                {isFormLoading ? t('auth.loginLoading') : t('auth.loginButton')}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Demo Credentials Hint */}
+            <View style={[styles.demoHintContainer, { backgroundColor: colors.surface }]}>
+              <Ionicons name="information-circle" size={16} color={colors.textSecondary} />
+              <Text style={[styles.demoHintText, { color: colors.textSecondary }]}>
+                Demo: olx_usr1 / olx_pass
+              </Text>
+            </View>
+          </View>
+
+          {/* Theme Toggle */}
+          <TouchableOpacity
+            style={[styles.themeButton, { backgroundColor: colors.secondary }]}
+            onPress={handleThemeToggle}
+            activeOpacity={0.8}
+          >
+            <Ionicons 
+              name={isDarkMode ? "sunny" : "moon"} 
+              size={20} 
+              color={colors.background} 
+            />
+            <Text style={[styles.themeButtonText, { color: colors.background }]}>
+              {t('theme.toggleTheme')}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Language and Theme Info */}
+          <View style={[styles.infoContainer, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.infoText, { color: colors.text }]}>
+              {t('common.language')}: {currentLanguage.toUpperCase()}
+            </Text>
+            <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+              {t('common.direction')}: {isRTL ? 'RTL' : 'LTR'}
+            </Text>
+            <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+              {t('theme.currentTheme')}: {t(`theme.${isDarkMode ? 'dark' : 'light'}`)}
+            </Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -85,56 +298,154 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  keyboardAvoidingView: {
     flex: 1,
-    justifyContent: 'center',
+  },
+  scrollContent: {
+    flexGrow: 1,
     padding: 20,
+    paddingTop: 40,
   },
-  helloText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 40,
-    textAlign: 'center',
-    alignSelf: 'center',
-  },
-  navigationButton: {
-    paddingHorizontal: 30,
-    paddingVertical: 15,
-    borderRadius: 25,
-    minWidth: 200,
+  headerSection: {
     alignItems: 'center',
-    alignSelf: 'center',
-    marginBottom: 20,
+    marginBottom: 40,
+  },
+  logoContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    textAlign: 'center',
+    lineHeight: 22,
+    paddingHorizontal: 20,
+  },
+  formContainer: {
+    borderRadius: 20,
+    padding: 24,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  inputIconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  textInput: {
+    flex: 1,
+    height: 50,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    backgroundColor: 'transparent',
+  },
+  passwordToggle: {
+    padding: 12,
+    marginLeft: 8,
+  },
+  errorText: {
+    fontSize: 14,
+    marginBottom: 16,
+    marginLeft: 60,
+  },
+  authErrorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 24,
+    gap: 12,
+  },
+  authErrorText: {
+    fontSize: 14,
+    fontWeight: '500',
+    flex: 1,
+  },
+  loginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+    borderRadius: 12,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  loginButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  demoHintContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 16,
+    gap: 8,
+  },
+  demoHintText: {
+    fontSize: 12,
+    fontStyle: 'italic',
   },
   themeButton: {
     flexDirection: 'row',
-    paddingHorizontal: 30,
-    paddingVertical: 15,
-    borderRadius: 25,
-    minWidth: 200,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
-    marginBottom: 30,
+    paddingHorizontal: 24,
+    paddingVertical: 16,
+    borderRadius: 12,
+    marginBottom: 24,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  themeIcon: {
-    marginRight: 8,
-  },
-  buttonText: {
+  themeButtonText: {
     fontSize: 16,
     fontWeight: '600',
   },
   infoContainer: {
-    padding: 15,
-    borderRadius: 8,
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
-    marginTop: 20,
-    minWidth: 200,
-    alignSelf: 'center',
   },
   infoText: {
     fontSize: 14,
-    marginBottom: 5,
+    marginBottom: 4,
     textAlign: 'center',
   },
 });
