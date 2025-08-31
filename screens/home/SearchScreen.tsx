@@ -7,7 +7,7 @@ import { HomeStackTabParamList } from '../../navigation/types';
 import { useTheme } from '../../store/hooks/useTheme';
 import { useTranslation } from '../../store/hooks/useTranslation';
 import { useLocalData } from '../../hooks/useLocalData';
-import { ProductCard, CategoryCard } from '../../components';
+import { ProductCard, CategoryCard, ProductCardSkeleton } from '../../components';
 import { Product, Category, SearchFilters } from '../../hooks/useLocalData';
 
 type SearchScreenNavigationProp = StackNavigationProp<HomeStackTabParamList, 'SearchScreen'>;
@@ -33,9 +33,10 @@ const SearchScreen = () => {
   const [selectedCondition, setSelectedCondition] = useState<string | undefined>();
   const [sortBy, setSortBy] = useState<string>('relevance');
   const [searchResults, setSearchResults] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Start with loading state
   const [hasSearched, setHasSearched] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [filtersChanged, setFiltersChanged] = useState(false);
 
   const conditions = ['new', 'used', 'refurbished'];
   const sortOptions = [
@@ -46,38 +47,49 @@ const SearchScreen = () => {
     { key: 'date_oldest', label: t('screens.search.oldestFirst'), icon: 'time-outline' }
   ];
 
+  // Generate skeleton data for loading state
+  const skeletonData: Array<{ id: string }> = Array.from({ length: 6 }, (_, index) => ({ id: `skeleton-${index}` }));
+
   // Initial search when component mounts or route params change
   useEffect(() => {
-    if (route.params?.searchIn === 'category' && route.params?.categoryId) {
-      const categoryProducts = getProductsByCategory(route.params.categoryId);
-      setSearchResults(categoryProducts);
-      setHasSearched(true);
-    } else if (route.params?.searchIn === 'categories') {
-      setSearchResults([]);
-      setHasSearched(false);
-    } else if (route.params?.searchIn === 'products') {
-      performSearch();
-    } else if (route.params?.initialQuery) {
-      // If there's an initial query, perform search
-      performSearch();
-    }
+    // Simulate initial loading delay to show skeletons
+    const initialLoadTimer = setTimeout(() => {
+      if (route.params?.searchIn === 'category' && route.params?.categoryId) {
+        const categoryProducts = getProductsByCategory(route.params.categoryId);
+        setSearchResults(categoryProducts);
+        setHasSearched(true);
+        setIsLoading(false);
+      } else if (route.params?.searchIn === 'categories') {
+        setSearchResults([]);
+        setHasSearched(false);
+        setIsLoading(false);
+      } else if (route.params?.searchIn === 'products') {
+        performSearch();
+      } else if (route.params?.initialQuery) {
+        // If there's an initial query, perform search
+        performSearch();
+      } else {
+        // Default case: show empty state after loading
+        setHasSearched(false);
+        setIsLoading(false);
+      }
+    }, 1500); // Show skeletons for 1.5 seconds
+
+    return () => clearTimeout(initialLoadTimer);
   }, [route.params, getProductsByCategory]);
 
-  // Auto-search when filters change (with debounce)
+  // Track filter changes
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (hasSearched || route.params?.initialQuery || route.params?.searchIn) {
-        performSearch();
-      }
-    }, 500); // 500ms debounce
-
-    return () => clearTimeout(timeoutId);
+    if (hasSearched) {
+      setFiltersChanged(true);
+    }
   }, [selectedCategory, selectedLocation, selectedCondition, sortBy, minPrice, maxPrice]);
 
   const performSearch = useCallback(async () => {
     try {
       setIsLoading(true);
       setHasSearched(true);
+      setFiltersChanged(false);
 
       const filters: SearchFilters = {
         query: searchQuery || undefined,
@@ -99,7 +111,7 @@ const SearchScreen = () => {
     }
   }, [searchQuery, selectedCategory, selectedLocation, minPrice, maxPrice, selectedCondition, sortBy, searchProducts]);
 
-  const handleSearch = useCallback(() => {
+  const handleApplyFilters = useCallback(() => {
     performSearch();
   }, [performSearch]);
 
@@ -113,6 +125,8 @@ const SearchScreen = () => {
     setSortBy('relevance');
     setSearchResults([]);
     setHasSearched(false);
+    setFiltersChanged(false);
+    setIsLoading(false);
   }, []);
 
   const handleProductPress = useCallback((product: Product) => {
@@ -160,47 +174,9 @@ const SearchScreen = () => {
     }
   }, []);
 
-  const renderSearchHeader = useCallback(() => (
-    <View style={[styles.searchHeader, { backgroundColor: colors.background }]}>
-      <View style={styles.searchContainer}>
-        <View style={[styles.searchInputContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Ionicons name="search" size={20} color={colors.primary} style={styles.searchIcon} />
-          <TextInput
-            style={[styles.searchInput, { color: colors.text, textAlign: isRTL ? 'right' : 'left' }]}
-            placeholder={t('screens.search.searchPlaceholder')}
-            placeholderTextColor={colors.textSecondary}
-            value={searchQuery}
-            onChangeText={(text) => {
-              setSearchQuery(text);
-              // Trigger search after a short delay when typing
-              if (text.length > 0 || hasSearched) {
-                setTimeout(() => {
-                  if (searchQuery !== text) return; // Only search if query hasn't changed
-                  performSearch();
-                }, 300);
-              }
-            }}
-            onSubmitEditing={handleSearch}
-            returnKeyType="search"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.7} style={styles.clearButton}>
-              <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
-            </TouchableOpacity>
-          )}
-        </View>
-        <TouchableOpacity
-          style={[styles.searchButton, { backgroundColor: colors.primary }]}
-          onPress={handleSearch}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="search" size={20} color={colors.background} />
-        </TouchableOpacity>
-      </View>
-      
-      <View style={styles.searchActions}>
+  const renderFiltersHeader = useCallback(() => (
+    <View style={[styles.filtersHeaderContainer, { backgroundColor: colors.background }]}>
+      <View style={styles.filtersHeaderContent}>
         <TouchableOpacity
           style={[styles.filterToggleButton, { backgroundColor: showFilters ? colors.primary : colors.surface, borderColor: colors.border }]}
           onPress={() => setShowFilters(!showFilters)}
@@ -216,6 +192,19 @@ const SearchScreen = () => {
           </Text>
         </TouchableOpacity>
         
+        {filtersChanged && (
+          <TouchableOpacity
+            style={[styles.applyFiltersButton, { backgroundColor: colors.primary }]}
+            onPress={handleApplyFilters}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="checkmark" size={20} color={colors.background} />
+            <Text style={[styles.applyFiltersText, { color: colors.background }]}>
+              {t('screens.search.applyFilters')}
+            </Text>
+          </TouchableOpacity>
+        )}
+        
         {hasSearched && (
           <TouchableOpacity
             style={[styles.clearFiltersButton, { backgroundColor: colors.error }]}
@@ -230,7 +219,7 @@ const SearchScreen = () => {
         )}
       </View>
     </View>
-  ), [searchQuery, handleSearch, colors, isRTL, t, showFilters, hasSearched, handleClearFilters]);
+  ), [showFilters, hasSearched, filtersChanged, colors, t, handleApplyFilters, handleClearFilters]);
 
   const renderFilters = useCallback(() => {
     if (!showFilters) return null;
@@ -468,6 +457,12 @@ const SearchScreen = () => {
     </View>
   ), [handleProductPress]);
 
+  const renderSkeletonItem = useCallback(({ item }: { item: { id: string } }) => (
+    <View style={styles.productCardContainer}>
+      <ProductCardSkeleton />
+    </View>
+  ), []);
+
   const renderItemSeparator = useCallback(() => (
     <View style={styles.itemSeparator} />
   ), []);
@@ -536,43 +531,53 @@ const SearchScreen = () => {
         </View>
       </View>
 
-      <FlatList
-        data={searchResults}
-        renderItem={renderProductItem}
-        keyExtractor={(item) => item.id}
-        ListHeaderComponent={
-          <View>
-            {renderSearchHeader()}
-            {renderFilters()}
-            {renderResultsHeader()}
-        </View>
-        }
-        ListEmptyComponent={renderEmptyState()}
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-        horizontal={false}
-        numColumns={1}
-        ItemSeparatorComponent={renderItemSeparator}
-        refreshControl={
-          <RefreshControl
-            refreshing={isLoading}
-            onRefresh={performSearch}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+                      {isLoading ? (
+          <FlatList
+            data={skeletonData}
+            renderItem={renderSkeletonItem}
+            keyExtractor={(item) => item.id}
+            ListHeaderComponent={
+              <View>
+                {renderFiltersHeader()}
+                {renderFilters()}
+              </View>
+            }
+            contentContainerStyle={styles.contentContainer}
+            showsVerticalScrollIndicator={false}
+            horizontal={false}
+            numColumns={1}
+            ItemSeparatorComponent={renderItemSeparator}
           />
-        }
-      />
+        ) : (
+          <FlatList
+            data={searchResults}
+            renderItem={renderProductItem}
+            keyExtractor={(item) => item.id}
+            ListHeaderComponent={
+              <View>
+                {renderFiltersHeader()}
+                {renderFilters()}
+                {renderResultsHeader()}
+              </View>
+            }
+            ListEmptyComponent={renderEmptyState()}
+            contentContainerStyle={styles.contentContainer}
+            showsVerticalScrollIndicator={false}
+            horizontal={false}
+            numColumns={1}
+            ItemSeparatorComponent={renderItemSeparator}
+            refreshControl={
+              <RefreshControl
+                refreshing={false}
+                onRefresh={performSearch}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
+          />
+        )}
 
-      {isLoading && (
-        <View style={[styles.loadingOverlay, { backgroundColor: colors.background }]}>
-          <View style={[styles.loadingContainer, { backgroundColor: colors.surface }]}>
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-              {t('common.loading')}
-          </Text>
-        </View>
-      </View>
-      )}
+
     </SafeAreaView>
   );
 };
@@ -609,46 +614,9 @@ const styles = StyleSheet.create({
   contentContainer: {
     flexGrow: 1,
   },
-  searchHeader: {
+  filtersHeaderContainer: {
     padding: 20,
     gap: 16,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  searchInputContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 16,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    height: 52,
-  },
-  searchIcon: {
-    marginRight: 12,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 16,
-    paddingVertical: 0,
-  },
-  clearButton: {
-    padding: 4,
-  },
-  searchButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
   },
   filterToggleButton: {
     flexDirection: 'row',
@@ -677,6 +645,7 @@ const styles = StyleSheet.create({
   },
   filtersContainer: {
     marginHorizontal: 20,
+    marginTop: 16,
     marginBottom: 20,
     borderRadius: 16,
     overflow: 'hidden',
@@ -689,6 +658,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0,0,0,0.1)',
+  },
+  filtersHeaderContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
   },
   filtersTitle: {
     fontSize: 18,
@@ -800,9 +775,12 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   applyFiltersButton: {
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 12,
+    gap: 8,
   },
   applyFiltersText: {
     fontSize: 14,

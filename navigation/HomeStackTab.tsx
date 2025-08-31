@@ -22,7 +22,7 @@ const HomeStackTab = () => {
           animation: 'slide_from_right',
         }}
       />
-      <Stack.Screen gi
+      <Stack.Screen
         name="SearchScreen" 
         component={SearchScreen}
         options={{
