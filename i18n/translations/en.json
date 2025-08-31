@@ -131,7 +131,12 @@
       "startSearching": "Start Searching",
       "searchDescription": "Use the search bar and filters above to find what you're looking for",
       "noResults": "No Results Found",
-      "tryDifferentFilters": "Try adjusting your search criteria or filters"
+      "tryDifferentFilters": "Try adjusting your search criteria or filters",
+      "filters": "Filters",
+      "priceRange": "Price Range",
+      "resultsFound": "results found",
+      "applyFilters": "Apply",
+      "tryAgain": "Try Again"
     },
     "adDetails": {
       "title": "Hello from AdDetailsScreen!",

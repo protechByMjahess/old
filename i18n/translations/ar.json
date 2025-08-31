@@ -131,7 +131,12 @@
       "startSearching": "ابدأ البحث",
       "searchDescription": "استخدم شريط البحث والفلاتر أعلاه للعثور على ما تبحث عنه",
       "noResults": "لم يتم العثور على نتائج",
-      "tryDifferentFilters": "حاول تعديل معايير البحث أو الفلاتر"
+      "tryDifferentFilters": "حاول تعديل معايير البحث أو الفلاتر",
+      "filters": "الفلاتر",
+      "priceRange": "نطاق السعر",
+      "resultsFound": "نتيجة",
+      "applyFilters": "تطبيق",
+      "tryAgain": "حاول مرة أخرى"
     },
     "adDetails": {
       "title": "مرحباً من شاشة تفاصيل الإعلان!",
