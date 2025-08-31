@@ -41,6 +41,39 @@
     "favorites": "Favorites",
     "categories": "Categories"
   },
+  "auth": {
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "username": "Username",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot Password?",
+    "rememberMe": "Remember Me",
+    "createAccount": "Create Account",
+    "alreadyHaveAccount": "Already have an account?",
+    "dontHaveAccount": "Don't have an account?",
+    "login": "Login",
+    "loginTitle": "Welcome Back",
+    "loginSubtitle": "Sign in to your account to continue",
+    "usernamePlaceholder": "Enter your username",
+    "passwordPlaceholder": "Enter your password",
+    "loginButton": "Sign In",
+    "loginLoading": "Signing In...",
+    "invalidCredentials": "Invalid username or password",
+    "loginSuccess": "Login successful",
+    "logoutSuccess": "Logout successful"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Please enter a valid email",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "invalidPhone": "Please enter a valid phone number",
+    "usernameRequired": "Username is required",
+    "passwordRequired": "Password is required"
+  },
   "settings": {
     "title": "Settings",
     "preferences": {
@@ -90,26 +123,6 @@
       "title": "Hello from SettingsScreen!",
       "backButton": "Go Back"
     }
-  },
-  "auth": {
-    "signIn": "Sign In",
-    "signUp": "Sign Up",
-    "signOut": "Sign Out",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm Password",
-    "forgotPassword": "Forgot Password?",
-    "rememberMe": "Remember Me",
-    "createAccount": "Create Account",
-    "alreadyHaveAccount": "Already have an account?",
-    "dontHaveAccount": "Don't have an account?"
-  },
-  "validation": {
-    "required": "This field is required",
-    "invalidEmail": "Please enter a valid email",
-    "passwordTooShort": "Password must be at least 6 characters",
-    "passwordsDoNotMatch": "Passwords do not match",
-    "invalidPhone": "Please enter a valid phone number"
   },
   "errors": {
     "networkError": "Network error. Please check your connection.",
