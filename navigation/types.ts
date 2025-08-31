@@ -13,6 +13,7 @@ export type HomeStackTabParamList = {
     initialQuery?: string;
     searchIn?: 'all' | 'category' | 'categories' | 'products';
     categoryId?: string;
+    hideFilters?: boolean;
   } | undefined;
   AdDetailsScreen: { adId: string };
 };

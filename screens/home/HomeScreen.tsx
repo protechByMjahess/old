@@ -1,12 +1,13 @@
-import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, SafeAreaView, StatusBar, FlatList, RefreshControl } from 'react-native';
+import React, { useState, useCallback, useEffect } from 'react';
+import { View, StyleSheet, SafeAreaView, StatusBar, FlatList, RefreshControl, Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
+import { Ionicons } from '@expo/vector-icons';
 import { HomeStackTabParamList } from '../../navigation/types';
 import { useTheme } from '../../store/hooks/useTheme';
 import { useTranslation } from '../../store/hooks/useTranslation';
 import { useLocalData } from '../../hooks/useLocalData';
-import { SearchBar, CategoryCard, ProductCard, SectionHeader } from '../../components';
+import { SearchBar, CategoryCard, CategoryCardSkeleton, ProductCard, ProductCardSkeleton, SectionHeader } from '../../components';
 import { Category, Product } from '../../hooks/useLocalData';
 
 type HomeScreenNavigationProp = StackNavigationProp<HomeStackTabParamList, 'SearchScreen' | 'AdDetailsScreen'>;
@@ -19,13 +20,63 @@ const HomeScreen = () => {
   
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadedSections, setLoadedSections] = useState({
+    categories: false,
+    featured: false,
+    categoryProducts: false
+  });
+
+  // Simulate realistic API call with proper timing and error handling
+  const simulateApiCall = useCallback(async (operation: 'initial' | 'refresh' | 'section') => {
+    try {
+      // Simulate network latency (realistic range: 600ms - 1800ms for home screen)
+      const minDelay = 600;
+      const maxDelay = 1800;
+      const delay = Math.random() * (maxDelay - minDelay) + minDelay;
+      
+      // Simulate occasional network issues (3% chance - lower than search)
+      if (Math.random() < 0.03) {
+        throw new Error('NETWORK_ERROR');
+      }
+      
+      // Simulate progress updates during API call
+      const progressInterval = setInterval(() => {
+        setLoadingProgress(prev => {
+          const increment = Math.random() * 20 + 10; // 10-30% increments (faster than search)
+          return Math.min(prev + increment, 90); // Cap at 90% until complete
+        });
+      }, 100);
+      
+      // Simulate server processing time
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      // Complete the progress
+      setLoadingProgress(100);
+      clearInterval(progressInterval);
+      
+      // Simulate occasional server errors (2% chance - lower than search)
+      if (Math.random() < 0.02) {
+        throw new Error('SERVER_ERROR');
+      }
+      
+      return { success: true, delay };
+    } catch (error) {
+      setLoadingProgress(0);
+      throw error;
+    }
+  }, []);
 
   const handleSearch = useCallback((query: string) => {
     try {
       setSearchQuery(query);
       navigation.navigate('SearchScreen', { 
         initialQuery: query,
-        searchIn: 'all'
+        searchIn: 'all',
+        hideFilters: true
       });
     } catch (error) {
       console.error('Search navigation error:', error);
@@ -74,16 +125,58 @@ const HomeScreen = () => {
     }
   }, [navigation]);
 
+  // Initial data loading simulation
+  useEffect(() => {
+    const performInitialLoad = async () => {
+      try {
+        setIsInitialLoading(true);
+        setError(null);
+        setLoadingProgress(0);
+        
+        // Simulate API call for initial load
+        await simulateApiCall('initial');
+        
+        // Simulate staggered loading of sections
+        setTimeout(() => setLoadedSections(prev => ({ ...prev, categories: true })), 200);
+        setTimeout(() => setLoadedSections(prev => ({ ...prev, featured: true })), 600);
+        setTimeout(() => setLoadedSections(prev => ({ ...prev, categoryProducts: true })), 1000);
+        
+      } catch (error) {
+        console.error('Initial load error:', error);
+        setError(error instanceof Error ? error.message : 'Unknown error occurred');
+        setRetryCount(prev => prev + 1);
+      } finally {
+        setIsInitialLoading(false);
+      }
+    };
+
+    performInitialLoad();
+  }, [simulateApiCall]);
+
   const onRefresh = useCallback(async () => {
     try {
       setRefreshing(true);
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      setError(null);
+      setLoadingProgress(0);
+      
+      // Simulate API call for refresh
+      await simulateApiCall('refresh');
+      
+      // Reset all sections as loaded
+      setLoadedSections({
+        categories: true,
+        featured: true,
+        categoryProducts: true
+      });
+      
     } catch (error) {
       console.error('Refresh error:', error);
+      setError(error instanceof Error ? error.message : 'Refresh failed');
+      setRetryCount(prev => prev + 1);
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [simulateApiCall]);
 
   const renderCategoryItem = useCallback(({ item }: { item: Category }) => (
     <CategoryCard 
@@ -93,6 +186,10 @@ const HomeScreen = () => {
     />
   ), [handleCategoryPress]);
 
+  const renderCategorySkeleton = useCallback(({ item }: { item: { id: string } }) => (
+    <CategoryCardSkeleton key={item.id} compact={true} />
+  ), []);
+
   const renderProductItem = useCallback(({ item }: { item: Product }) => (
     <ProductCard 
       product={item} 
@@ -100,6 +197,10 @@ const HomeScreen = () => {
       compact={true}
     />
   ), [handleProductPress]);
+
+  const renderProductSkeleton = useCallback(({ item }: { item: { id: string } }) => (
+    <ProductCardSkeleton key={item.id} compact={true} />
+  ), []);
 
   const renderHeader = useCallback(() => (
     <View style={styles.header}>
@@ -112,72 +213,160 @@ const HomeScreen = () => {
     </View>
   ), [handleSearch, searchQuery, t]);
 
-  const renderCategoriesSection = useCallback(() => (
-    <View style={styles.section}>
-      <SectionHeader 
-        title={t('navigation.categories')}
-        onSeeAll={handleSeeAllCategories}
-        showSeeAll={true}
-      />
-      <FlatList
-        data={categories}
-        renderItem={renderCategoryItem}
-        keyExtractor={(item) => item.id}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.categoriesList}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-      />
-    </View>
-  ), [categories, renderCategoryItem, handleSeeAllCategories, t]);
+  const renderCategoriesSection = useCallback(() => {
+    const skeletonData = Array.from({ length: 5 }, (_, index) => ({ id: `skeleton-category-${index}` }));
+    
+    return (
+      <View style={styles.section}>
+        <SectionHeader 
+          title={t('navigation.categories')}
+          onSeeAll={handleSeeAllCategories}
+          showSeeAll={loadedSections.categories}
+        />
+        {loadedSections.categories ? (
+          <FlatList
+            data={categories}
+            renderItem={renderCategoryItem}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesList}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        ) : (
+          <FlatList
+            data={skeletonData}
+            renderItem={renderCategorySkeleton}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesList}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        )}
+      </View>
+    );
+  }, [categories, renderCategoryItem, renderCategorySkeleton, handleSeeAllCategories, t, loadedSections.categories]);
 
   const renderFeaturedProductsSection = useCallback(() => {
     const featuredProducts = getFeaturedProducts().slice(0, 5);
+    const skeletonData = Array.from({ length: 5 }, (_, index) => ({ id: `skeleton-featured-${index}` }));
     
     return (
       <View style={styles.section}>
         <SectionHeader 
           title={t('products.featured')}
           onSeeAll={handleSeeAllProducts}
-          showSeeAll={true}
+          showSeeAll={loadedSections.featured}
         />
-        <FlatList
-          data={featuredProducts}
-          renderItem={renderProductItem}
-          keyExtractor={(item) => item.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.productsList}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
+        {loadedSections.featured ? (
+          <FlatList
+            data={featuredProducts}
+            renderItem={renderProductItem}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.productsList}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        ) : (
+          <FlatList
+            data={skeletonData}
+            renderItem={renderProductSkeleton}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.productsList}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        )}
       </View>
     );
-  }, [getFeaturedProducts, renderProductItem, handleSeeAllProducts, t]);
+  }, [getFeaturedProducts, renderProductItem, renderProductSkeleton, handleSeeAllProducts, t, loadedSections.featured]);
 
   const renderCategoryProductsSection = useCallback((category: Category) => {
     const categoryProducts = getProductsByCategory(category.id).slice(0, 5);
+    const skeletonData = Array.from({ length: 4 }, (_, index) => ({ id: `skeleton-${category.id}-${index}` }));
     
-    if (categoryProducts.length === 0) return null;
+    if (!loadedSections.categoryProducts && categoryProducts.length === 0) return null;
     
     return (
       <View key={category.id} style={styles.section}>
         <SectionHeader 
           title={category.name}
           onSeeAll={() => handleCategoryPress(category)}
-          showSeeAll={true}
+          showSeeAll={loadedSections.categoryProducts}
         />
-        <FlatList
-          data={categoryProducts}
-          renderItem={renderProductItem}
-          keyExtractor={(item) => item.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.productsList}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-        />
+        {loadedSections.categoryProducts ? (
+          <FlatList
+            data={categoryProducts}
+            renderItem={renderProductItem}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.productsList}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        ) : (
+          <FlatList
+            data={skeletonData}
+            renderItem={renderProductSkeleton}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.productsList}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+          />
+        )}
       </View>
     );
-  }, [getProductsByCategory, renderProductItem, handleCategoryPress]);
+  }, [getProductsByCategory, renderProductItem, renderProductSkeleton, handleCategoryPress, loadedSections.categoryProducts]);
+
+  const renderErrorState = useCallback(() => {
+    if (!error) return null;
+
+    const isNetworkError = error === 'NETWORK_ERROR';
+    const isServerError = error === 'SERVER_ERROR';
+    
+    return (
+      <View style={styles.errorState}>
+        <View style={[styles.errorStateIcon, { backgroundColor: colors.error }]}>
+          <Ionicons 
+            name={isNetworkError ? "wifi-outline" : "server-outline"} 
+            size={48} 
+            color={colors.background} 
+          />
+        </View>
+        <Text style={[styles.errorStateTitle, { color: colors.text }]}>
+          {isNetworkError ? 'Network Error' : 'Server Error'}
+        </Text>
+        <Text style={[styles.errorStateSubtitle, { color: colors.textSecondary }]}>
+          {isNetworkError 
+            ? 'Please check your internet connection and try again.'
+            : 'Something went wrong on our end. Please try again.'
+          }
+        </Text>
+        <TouchableOpacity
+          style={[styles.retryButton, { backgroundColor: colors.primary }]}
+          onPress={() => {
+            setError(null);
+            setIsInitialLoading(true);
+            setLoadedSections({
+              categories: false,
+              featured: false,
+              categoryProducts: false
+            });
+          }}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="refresh" size={20} color={colors.background} />
+          <Text style={[styles.retryButtonText, { color: colors.background }]}>
+            {retryCount > 0 ? `Retry (${retryCount})` : 'Retry'}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }, [error, retryCount, colors]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -186,28 +375,32 @@ const HomeScreen = () => {
         backgroundColor={colors.background}
       />
       
-      <FlatList
-        data={[]}
-        renderItem={() => null}
-        keyExtractor={() => 'header'}
-        ListHeaderComponent={
-          <View>
-            {renderHeader()}
-            {renderCategoriesSection()}
-            {renderFeaturedProductsSection()}
-            {categories.map(category => renderCategoryProductsSection(category))}
-          </View>
-        }
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
-          />
-        }
-        showsVerticalScrollIndicator={false}
-      />
+      {error ? (
+        renderErrorState()
+      ) : (
+        <FlatList
+          data={[]}
+          renderItem={() => null}
+          keyExtractor={() => 'header'}
+          ListHeaderComponent={
+            <View>
+              {renderHeader()}
+              {renderCategoriesSection()}
+              {renderFeaturedProductsSection()}
+              {categories.map(category => renderCategoryProductsSection(category))}
+            </View>
+          }
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
+            />
+          }
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -230,6 +423,46 @@ const styles = StyleSheet.create({
   },
   separator: {
     width: 0,
+  },
+  errorState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+    minHeight: 400,
+  },
+  errorStateIcon: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
+  errorStateTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  errorStateSubtitle: {
+    fontSize: 16,
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 24,
+    paddingHorizontal: 20,
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+    gap: 8,
+  },
+  retryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 

@@ -527,20 +527,22 @@ const SearchScreen = () => {
           <Text style={[styles.resultsCount, { color: colors.text }]}>
             {searchResults.length} {t('screens.search.resultsFound')}
           </Text>
-          {searchQuery && (
+          {searchQuery && !route.params?.hideFilters && (
             <Text style={[styles.searchQuery, { color: colors.textSecondary }]}>
               "{searchQuery}"
             </Text>
           )}
         </View>
-        <View style={styles.filterStatus}>
-          <Text style={[styles.filterStatusText, { color: colors.textSecondary }]}>
-            {t('common.filtersApplied')}
-          </Text>
-        </View>
+        {!route.params?.hideFilters && (
+          <View style={styles.filterStatus}>
+            <Text style={[styles.filterStatusText, { color: colors.textSecondary }]}>
+              {t('common.filtersApplied')}
+            </Text>
+          </View>
+        )}
       </View>
     );
-  }, [hasSearched, searchResults.length, searchQuery, colors, t, performSearch]);
+  }, [hasSearched, searchResults.length, searchQuery, colors, t, route.params?.hideFilters]);
 
   const renderProductItem = useCallback(({ item }: { item: Product }) => (
     <View style={styles.productCardContainer}>
@@ -651,20 +653,25 @@ const SearchScreen = () => {
           {t('screens.search.noResults')}
         </Text>
         <Text style={[styles.emptyStateSubtitle, { color: colors.textSecondary }]}>
-          {t('screens.search.tryDifferentFilters')}
+          {route.params?.hideFilters 
+            ? 'No products found for your search. Try a different search term.'
+            : t('screens.search.tryDifferentFilters')
+          }
         </Text>
-        <TouchableOpacity
-          style={[styles.tryAgainButton, { backgroundColor: colors.primary }]}
-          onPress={handleClearFilters}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.tryAgainText, { color: colors.background }]}>
-            {t('screens.search.tryAgain')}
-          </Text>
-        </TouchableOpacity>
+        {!route.params?.hideFilters && (
+          <TouchableOpacity
+            style={[styles.tryAgainButton, { backgroundColor: colors.primary }]}
+            onPress={handleClearFilters}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.tryAgainText, { color: colors.background }]}>
+              {t('screens.search.tryAgain')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
-  }, [hasSearched, colors, t, handleClearFilters]);
+  }, [hasSearched, colors, t, handleClearFilters, route.params?.hideFilters]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -695,10 +702,14 @@ const SearchScreen = () => {
             renderItem={renderSkeletonItem}
             keyExtractor={(item) => item.id}
             ListHeaderComponent={
-              <View>
-                {renderFiltersHeader()}
-                {renderFilters()}
-              </View>
+              route.params?.hideFilters ? (
+                <View style={styles.topSpacing} />
+              ) : (
+                <View>
+                  {renderFiltersHeader()}
+                  {renderFilters()}
+                </View>
+              )
             }
             contentContainerStyle={styles.contentContainer}
             showsVerticalScrollIndicator={false}
@@ -713,8 +724,13 @@ const SearchScreen = () => {
             keyExtractor={(item) => item.id}
             ListHeaderComponent={
               <View>
-                {renderFiltersHeader()}
-                {renderFilters()}
+                {route.params?.hideFilters && <View style={styles.topSpacing} />}
+                {!route.params?.hideFilters && (
+                  <>
+                    {renderFiltersHeader()}
+                    {renderFilters()}
+                  </>
+                )}
                 {renderResultsHeader()}
               </View>
             }
@@ -1022,6 +1038,9 @@ const styles = StyleSheet.create({
   productCardContainer: {
     alignItems: 'center',
     paddingHorizontal: 20,
+  },
+  topSpacing: {
+    height: 20,
   },
   errorState: {
     flex: 1,
