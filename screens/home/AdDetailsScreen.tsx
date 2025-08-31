@@ -376,7 +376,7 @@ const AdDetailsScreen = () => {
                 textAlign: isRTL ? 'right' : 'left'
               }
             ]}>
-              {t('products.features')}
+              {t('products.featuresLabel')}
             </Text>
             {product.features.map((feature, index) => (
               <View key={index} style={[
