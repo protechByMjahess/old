@@ -204,6 +204,7 @@ const SearchScreen = () => {
 
   const handleApplyFilters = useCallback(() => {
     performSearch();
+    setShowFilters(false);
   }, [performSearch]);
 
   const handleClearFilters = useCallback(() => {
