@@ -111,7 +111,8 @@
     "home": {
       "title": "مرحباً من الشاشة الرئيسية!",
       "searchButton": "انتقل إلى البحث",
-      "adDetailsButton": "انتقل إلى تفاصيل الإعلان"
+      "adDetailsButton": "انتقل إلى تفاصيل الإعلان",
+      "recentProducts": "المنتجات الحديثة"
     },
     "search": {
       "title": "مرحباً من شاشة البحث!",

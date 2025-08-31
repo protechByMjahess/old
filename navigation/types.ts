@@ -9,7 +9,11 @@ export type AuthStackParamList = {
 
 export type HomeStackTabParamList = {
   HomeScreen: undefined;
-  SearchScreen: undefined;
+  SearchScreen: { 
+    initialQuery?: string;
+    searchIn?: 'all' | 'category' | 'categories' | 'products';
+    categoryId?: string;
+  } | undefined;
   AdDetailsScreen: { adId: string };
 };
 
@@ -22,7 +26,6 @@ export type BottomTabParamList = {
   SettingsTab: undefined;
 };
 
-// Extended types for cross-stack navigation
 export type SettingsScreenNavigationProp = {
   navigate: (screen: 'AuthStack') => void;
   goBack: () => void;

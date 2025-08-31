@@ -111,7 +111,8 @@
     "home": {
       "title": "Hello from HomeScreen!",
       "searchButton": "Navigate to Search",
-      "adDetailsButton": "Navigate to Ad Details"
+      "adDetailsButton": "Navigate to Ad Details",
+      "recentProducts": "Recent Products"
     },
     "search": {
       "title": "Hello from SearchScreen!",
