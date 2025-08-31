@@ -82,13 +82,16 @@
         "title": "Language",
         "subtitle": "Choose your preferred language",
         "english": "English",
-        "arabic": "العربية"
+        "arabic": "العربية",
+        "changing": "Changing language..."
       },
       "theme": {
         "title": "Theme",
         "subtitle": "Choose your preferred theme",
         "light": "Light Theme",
-        "dark": "Dark Theme"
+        "dark": "Dark Theme",
+        "switchToLight": "Switch to light mode",
+        "switchToDark": "Switch to dark mode"
       }
     },
     "account": {
@@ -129,7 +132,10 @@
     "serverError": "Server error. Please try again later.",
     "unknownError": "An unknown error occurred.",
     "permissionDenied": "Permission denied.",
-    "notFound": "Not found."
+    "notFound": "Not found.",
+    "languageChangeFailed": "Failed to change language. Please try again.",
+    "themeChangeFailed": "Failed to change theme. Please try again.",
+    "logoutFailed": "Failed to logout. Please try again."
   },
   "messages": {
     "welcome": "Welcome to OLX",

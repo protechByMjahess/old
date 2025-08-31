@@ -82,13 +82,16 @@
         "title": "اللغة",
         "subtitle": "اختر لغتك المفضلة",
         "english": "English",
-        "arabic": "العربية"
+        "arabic": "العربية",
+        "changing": "جاري تغيير اللغة..."
       },
       "theme": {
         "title": "المظهر",
         "subtitle": "اختر مظهرك المفضل",
         "light": "مظهر فاتح",
-        "dark": "مظهر داكن"
+        "dark": "مظهر داكن",
+        "switchToLight": "التبديل إلى الوضع الفاتح",
+        "switchToDark": "التبديل إلى الوضع الداكن"
       }
     },
     "account": {
@@ -129,7 +132,10 @@
     "serverError": "خطأ في الخادم. يرجى المحاولة مرة أخرى لاحقاً.",
     "unknownError": "حدث خطأ غير معروف.",
     "permissionDenied": "تم رفض الإذن.",
-    "notFound": "غير موجود."
+    "notFound": "غير موجود.",
+    "languageChangeFailed": "فشل في تغيير اللغة. يرجى المحاولة مرة أخرى.",
+    "themeChangeFailed": "فشل في تغيير المظهر. يرجى المحاولة مرة أخرى.",
+    "logoutFailed": "فشل في تسجيل الخروج. يرجى المحاولة مرة أخرى."
   },
   "messages": {
     "welcome": "مرحباً بك في OLX",
