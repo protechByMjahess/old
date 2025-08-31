@@ -15,7 +15,7 @@ const HomeScreen = () => {
   const navigation = useNavigation<HomeScreenNavigationProp>();
   const { colors, isDarkMode } = useTheme();
   const { t, isRTL } = useTranslation();
-  const { categories, getRandomProducts, getFeaturedProducts } = useLocalData();
+  const { categories, getRandomProducts, getFeaturedProducts, getProductsByCategory } = useLocalData();
   
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -154,18 +154,20 @@ const HomeScreen = () => {
     );
   }, [getFeaturedProducts, renderProductItem, handleSeeAllProducts, t]);
 
-  const renderRecentProductsSection = useCallback(() => {
-    const recentProducts = getRandomProducts(5);
+  const renderCategoryProductsSection = useCallback((category: Category) => {
+    const categoryProducts = getProductsByCategory(category.id).slice(0, 5);
+    
+    if (categoryProducts.length === 0) return null;
     
     return (
-      <View style={styles.section}>
+      <View key={category.id} style={styles.section}>
         <SectionHeader 
-          title={t('screens.home.recentProducts')}
-          onSeeAll={handleSeeAllProducts}
+          title={category.name}
+          onSeeAll={() => handleCategoryPress(category)}
           showSeeAll={true}
         />
         <FlatList
-          data={recentProducts}
+          data={categoryProducts}
           renderItem={renderProductItem}
           keyExtractor={(item) => item.id}
           horizontal
@@ -175,7 +177,7 @@ const HomeScreen = () => {
         />
       </View>
     );
-  }, [getRandomProducts, renderProductItem, handleSeeAllProducts, t]);
+  }, [getProductsByCategory, renderProductItem, handleCategoryPress]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -193,7 +195,7 @@ const HomeScreen = () => {
             {renderHeader()}
             {renderCategoriesSection()}
             {renderFeaturedProductsSection()}
-            {renderRecentProductsSection()}
+            {categories.map(category => renderCategoryProductsSection(category))}
           </View>
         }
         refreshControl={
