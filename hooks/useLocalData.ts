@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from '../store/hooks/useTranslation';
 
 // ============================================================================
@@ -78,7 +78,6 @@ const simulateApiDelay = (ms: number = 1000): Promise<void> => {
 const filterProducts = (products: Product[], filters: SearchFilters): Product[] => {
   let filtered = [...products];
 
-  // Filter by search query
   if (filters.query) {
     const query = filters.query.toLowerCase();
     filtered = filtered.filter(product => 
@@ -89,17 +88,14 @@ const filterProducts = (products: Product[], filters: SearchFilters): Product[] 
     );
   }
 
-  // Filter by category
   if (filters.categoryId) {
     filtered = filtered.filter(product => product.category.id === filters.categoryId);
   }
 
-  // Filter by location
   if (filters.locationId) {
     filtered = filtered.filter(product => product.location.id === filters.locationId);
   }
 
-  // Filter by price range
   if (filters.minPrice !== undefined) {
     filtered = filtered.filter(product => product.price >= filters.minPrice!);
   }
@@ -107,7 +103,6 @@ const filterProducts = (products: Product[], filters: SearchFilters): Product[] 
     filtered = filtered.filter(product => product.price <= filters.maxPrice!);
   }
 
-  // Filter by condition
   if (filters.condition) {
     filtered = filtered.filter(product => product.condition === filters.condition);
   }
@@ -138,28 +133,22 @@ const sortProducts = (products: Product[], sortBy: string): Product[] => {
 // ============================================================================
 
 export interface UseLocalDataReturn {
-  // Data
   categories: Category[];
   locations: Location[];
   products: Product[];
   
-  // Search functionality
   searchProducts: (filters: SearchFilters) => Promise<SearchResults>;
   
-  // Product operations
   getProductById: (id: string) => Product | undefined;
   getProductsByCategory: (categoryId: string) => Product[];
   getProductsByLocation: (locationId: string) => Product[];
   getFeaturedProducts: () => Product[];
   getPromotedProducts: () => Product[];
   
-  // Category operations
   getCategoryById: (id: string) => Category | undefined;
   
-  // Location operations
   getLocationById: (id: string) => Location | undefined;
   
-  // Utility functions
   getRandomProducts: (count: number) => Product[];
   getProductsByPriceRange: (minPrice: number, maxPrice: number) => Product[];
 }
@@ -167,11 +156,7 @@ export interface UseLocalDataReturn {
 export function useLocalData(): UseLocalDataReturn {
   const { t } = useTranslation();
 
-  // ============================================================================
-  // STATIC DATA (Using t() function for all text)
-  // ============================================================================
-
-  const LOCATIONS: Location[] = [
+  const locations = useMemo(() => [
     {
       id: 'beirut',
       name: t('locations.beirut'),
@@ -197,9 +182,9 @@ export function useLocalData(): UseLocalDataReturn {
       name: t('locations.baalbek'),
       coordinates: { latitude: 34.0058, longitude: 36.2181 }
     }
-  ];
+  ], [t]);
 
-  const CATEGORIES: Category[] = [
+  const categories = useMemo(() => [
     {
       id: 'mobile-phones',
       name: t('categories.mobilePhones'),
@@ -221,25 +206,24 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('categories.apartmentsDescription'),
       productCount: 5
     }
-  ];
+  ], [t]);
 
-  const PRODUCTS: Product[] = [
-    // Mobile Phones Category
+  const products = useMemo((): Product[] => [
     {
       id: 'iphone-15-pro',
       title: t('products.iphone15Pro.title'),
       description: t('products.iphone15Pro.description'),
       price: 1299,
       currency: 'USD',
-      location: LOCATIONS[0], // Beirut
-      category: CATEGORIES[0], // Mobile Phones
+      location: locations[0],
+      category: categories[0],
       images: [
         'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop',
         'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&crop=face',
         'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop&crop=entropy'
       ],
       mainImage: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&h=300&fit=crop',
-      condition: 'new',
+      condition: 'new' as const,
       postedDate: '2024-01-15',
       seller: {
         name: t('sellers.techStoreLebanon'),
@@ -269,8 +253,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.samsungS24Ultra.description'),
       price: 1199,
       currency: 'USD',
-      location: LOCATIONS[1], // Tripoli
-      category: CATEGORIES[0], // Mobile Phones
+      location: locations[1],
+      category: categories[0],
       images: [
         'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&h=300&fit=crop',
         'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&h=300&fit=crop&crop=face'
@@ -305,8 +289,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.pixel8Pro.description'),
       price: 899,
       currency: 'USD',
-      location: LOCATIONS[2], // Saida
-      category: CATEGORIES[0], // Mobile Phones
+      location: locations[2],
+      category: categories[0],
       images: [
         'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&h=300&fit=crop'
       ],
@@ -340,8 +324,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.oneplus12.description'),
       price: 799,
       currency: 'USD',
-      location: LOCATIONS[3], // Tyre
-      category: CATEGORIES[0], // Mobile Phones
+      location: locations[3],
+      category: categories[0],
       images: [
         'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=400&h=300&fit=crop'
       ],
@@ -375,8 +359,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.xiaomi14Pro.description'),
       price: 699,
       currency: 'USD',
-      location: LOCATIONS[4], // Baalbek
-      category: CATEGORIES[0], // Mobile Phones
+      location: locations[4],
+      category: categories[0],
       images: [
         'https://images.unsplash.com/photo-1616348436168-de43ad0db179?w=400&h=300&fit=crop'
       ],
@@ -405,15 +389,14 @@ export function useLocalData(): UseLocalDataReturn {
       favorites: 18
     },
 
-    // Cars Category
     {
       id: 'bmw-x5-2023',
       title: t('products.bmwX52023.title'),
       description: t('products.bmwX52023.description'),
       price: 85000,
       currency: 'USD',
-      location: LOCATIONS[0], // Beirut
-      category: CATEGORIES[1], // Cars
+      location: locations[0],
+      category: categories[1],
       images: [
         'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop',
         'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=400&h=300&fit=crop&crop=face'
@@ -448,8 +431,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.mercedesC200.description'),
       price: 45000,
       currency: 'USD',
-      location: LOCATIONS[1], // Tripoli
-      category: CATEGORIES[1], // Cars
+      location: locations[1],
+      category: categories[1],
       images: [
         'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=400&h=300&fit=crop'
       ],
@@ -483,8 +466,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.audiA42021.description'),
       price: 38000,
       currency: 'USD',
-      location: LOCATIONS[2], // Saida
-      category: CATEGORIES[1], // Cars
+      location: locations[2],
+      category: categories[1],
       images: [
         'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=300&fit=crop'
       ],
@@ -518,8 +501,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.toyotaCamry2023.description'),
       price: 32000,
       currency: 'USD',
-      location: LOCATIONS[3], // Tyre
-      category: CATEGORIES[1], // Cars
+      location: locations[3],
+      category: categories[1],
       images: [
         'https://images.unsplash.com/photo-1621007947382-bb3c3994ca3b?w=400&h=300&fit=crop'
       ],
@@ -553,8 +536,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.hondaCrv2022.description'),
       price: 28000,
       currency: 'USD',
-      location: LOCATIONS[4], // Baalbek
-      category: CATEGORIES[1], // Cars
+      location: locations[4],
+      category: categories[1],
       images: [
         'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=400&h=300&fit=crop'
       ],
@@ -583,15 +566,14 @@ export function useLocalData(): UseLocalDataReturn {
       favorites: 45
     },
 
-    // Apartments Category
     {
       id: 'beirut-luxury-apartment',
       title: t('products.beirutLuxuryApartment.title'),
       description: t('products.beirutLuxuryApartment.description'),
       price: 450000,
       currency: 'USD',
-      location: LOCATIONS[0], // Beirut
-      category: CATEGORIES[2], // Apartments
+      location: locations[0],
+      category: categories[2],
       images: [
         'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop',
         'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop&crop=face'
@@ -627,8 +609,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.tripoliFamilyApartment.description'),
       price: 180000,
       currency: 'USD',
-      location: LOCATIONS[1], // Tripoli
-      category: CATEGORIES[2], // Apartments
+      location: locations[1],
+      category: categories[2],
       images: [
         'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop'
       ],
@@ -662,8 +644,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.saidaBeachApartment.description'),
       price: 220000,
       currency: 'USD',
-      location: LOCATIONS[2], // Saida
-      category: CATEGORIES[2], // Apartments
+      location: locations[2],
+      category: categories[2],
       images: [
         'https://images.unsplash.com/photo-1502672260266-1c1ef2d38388?w=400&h=300&fit=crop'
       ],
@@ -698,8 +680,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.tyreModernApartment.description'),
       price: 95000,
       currency: 'USD',
-      location: LOCATIONS[3], // Tyre
-      category: CATEGORIES[2], // Apartments
+      location: locations[3],
+      category: categories[2],
       images: [
         'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=300&fit=crop'
       ],
@@ -733,8 +715,8 @@ export function useLocalData(): UseLocalDataReturn {
       description: t('products.baalbekHistoricApartment.description'),
       price: 120000,
       currency: 'USD',
-      location: LOCATIONS[4], // Baalbek
-      category: CATEGORIES[2], // Apartments
+      location: locations[4],
+      category: categories[2],
       images: [
         'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=300&fit=crop'
       ],
@@ -762,121 +744,87 @@ export function useLocalData(): UseLocalDataReturn {
       views: 445,
       favorites: 28
     }
-  ];
+  ], [t, locations, categories]);
 
-  // ============================================================================
-  // SEARCH FUNCTIONALITY
-  // ============================================================================
-  
-  const searchProducts = async (filters: SearchFilters): Promise<SearchResults> => {
+  const searchProducts = useCallback(async (filters: SearchFilters): Promise<SearchResults> => {
     try {
-      // Simulate API delay
       await simulateApiDelay(800);
       
-      // Apply filters
-      let filtered = filterProducts(PRODUCTS, filters);
+      let filtered = filterProducts(products, filters);
       
-      // Apply sorting
       if (filters.sortBy) {
         filtered = sortProducts(filtered, filters.sortBy);
       } else {
-        // Default sort by relevance
         filtered = sortProducts(filtered, 'relevance');
       }
       
       return {
         products: filtered,
         totalCount: filtered.length,
-        hasMore: false // Since this is local data
+        hasMore: false
       };
     } catch (error) {
       console.error('Error searching products:', error);
       throw new Error('Failed to search products');
     }
-  };
+  }, [products]);
 
-  // ============================================================================
-  // PRODUCT OPERATIONS
-  // ============================================================================
-  
   const getProductById = useCallback((id: string): Product | undefined => {
-    return PRODUCTS.find(product => product.id === id);
-  }, []);
+    return products.find(product => product.id === id);
+  }, [products]);
 
   const getProductsByCategory = useCallback((categoryId: string): Product[] => {
-    return PRODUCTS.filter(product => product.category.id === categoryId);
-  }, []);
+    return products.filter(product => product.category.id === categoryId);
+  }, [products]);
 
   const getProductsByLocation = useCallback((locationId: string): Product[] => {
-    return PRODUCTS.filter(product => product.location.id === locationId);
-  }, []);
+    return products.filter(product => product.location.id === locationId);
+  }, [products]);
 
   const getFeaturedProducts = useCallback((): Product[] => {
-    return PRODUCTS.filter(product => product.isFeatured);
-  }, []);
+    return products.filter(product => product.isFeatured);
+  }, [products]);
 
   const getPromotedProducts = useCallback((): Product[] => {
-    return PRODUCTS.filter(product => product.isPromoted);
-  }, []);
+    return products.filter(product => product.isPromoted);
+  }, [products]);
 
-  // ============================================================================
-  // CATEGORY OPERATIONS
-  // ============================================================================
-  
   const getCategoryById = useCallback((id: string): Category | undefined => {
-    return CATEGORIES.find(category => category.id === id);
-  }, []);
+    return categories.find(category => category.id === id);
+  }, [categories]);
 
-  // ============================================================================
-  // LOCATION OPERATIONS
-  // ============================================================================
-  
   const getLocationById = useCallback((id: string): Location | undefined => {
-    return LOCATIONS.find(location => location.id === id);
-  }, []);
+    return locations.find(location => location.id === id);
+  }, [locations]);
 
-  // ============================================================================
-  // UTILITY FUNCTIONS
-  // ============================================================================
-  
   const getRandomProducts = useCallback((count: number): Product[] => {
-    const shuffled = [...PRODUCTS].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, Math.min(count, PRODUCTS.length));
-  }, []);
+    const shuffled = [...products].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, Math.min(count, products.length));
+  }, [products]);
 
   const getProductsByPriceRange = useCallback((minPrice: number, maxPrice: number): Product[] => {
-    return PRODUCTS.filter(product => 
+    return products.filter(product => 
       product.price >= minPrice && product.price <= maxPrice
     );
-  }, []);
+  }, [products]);
 
-  // ============================================================================
-  // RETURN OBJECT
-  // ============================================================================
-  
   return {
-    // Data
-    categories: CATEGORIES,
-    locations: LOCATIONS,
-    products: PRODUCTS,
+    categories,
+    locations,
+    products,
     
-    // Search functionality
     searchProducts,
     
-    // Product operations
     getProductById,
     getProductsByCategory,
     getProductsByLocation,
     getFeaturedProducts,
     getPromotedProducts,
     
-    // Category operations
     getCategoryById,
     
-    // Location operations
     getLocationById,
     
-    // Utility functions
     getRandomProducts,
     getProductsByPriceRange
   };
